@@ -1,0 +1,197 @@
+{
+  "question": "Which blue products under $100 have a review that complains about battery life?",
+  "runs": [
+    {
+      "tree": "Tree A (bind join)",
+      "trace": [
+        {
+          "step": "leaf",
+          "engine": "mongodb",
+          "nl": "Find the reviews that complain about battery life. Return review_id, product_id and text for each.",
+          "query": "db.reviews.aggregate([\n  { \"$match\": { \"text\": { \"$regex\": \"battery\", \"$options\": \"i\" } } },\n  { \"$project\": { \"review_id\": 1, \"product_id\": 1, \"text\": 1, \"_id\": 0 } },\n  { \"$limit\": 1000 }\n])",
+          "rows": [
+            {
+              "review_id": "R1",
+              "product_id": "A",
+              "text": "Great sound, but the battery dies after a few hours."
+            },
+            {
+              "review_id": "R3",
+              "product_id": "B",
+              "text": "The battery lasts the whole weekend."
+            },
+            {
+              "review_id": "R5",
+              "product_id": "D",
+              "text": "Battery drains far too fast."
+            },
+            {
+              "review_id": "R6",
+              "product_id": "E",
+              "text": "The battery died within a week."
+            }
+          ],
+          "error": null,
+          "llm_calls": 5,
+          "tokens": 5576
+        },
+        {
+          "step": "binding",
+          "key": "product_id",
+          "values": [
+            "A",
+            "B",
+            "D",
+            "E"
+          ]
+        },
+        {
+          "step": "leaf",
+          "engine": "duckdb",
+          "nl": "Which products with product_id in ('A', 'B', 'D', 'E') are blue and cost less than 100? Return product_id, name, color and price.",
+          "query": "SELECT product_id, name, color, price FROM products WHERE product_id IN ('A', 'B', 'D', 'E') AND color = 'blue' AND price < 100",
+          "rows": [
+            {
+              "product_id": "A",
+              "name": "Headphones",
+              "color": "blue",
+              "price": 79.0
+            },
+            {
+              "product_id": "D",
+              "name": "Mouse",
+              "color": "blue",
+              "price": 25.0
+            }
+          ],
+          "error": null,
+          "llm_calls": 4,
+          "tokens": 8360
+        },
+        {
+          "step": "combine",
+          "key": "product_id",
+          "left": 4,
+          "right": 2,
+          "joined": 2
+        }
+      ],
+      "answer": [
+        [
+          "A",
+          "R1"
+        ],
+        [
+          "D",
+          "R5"
+        ]
+      ],
+      "gold": [
+        [
+          "A",
+          "R1"
+        ],
+        [
+          "D",
+          "R5"
+        ]
+      ],
+      "correct": true,
+      "error": null,
+      "seconds": 19.2,
+      "llm_calls": 9,
+      "tokens": 13936
+    },
+    {
+      "tree": "Tree B (independent leaves)",
+      "trace": [
+        {
+          "step": "leaf",
+          "engine": "mongodb",
+          "nl": "Find the reviews that complain about battery life. Return review_id, product_id and text for each.",
+          "query": "db.reviews.aggregate([\n  { \"$match\": { \"text\": { \"$regex\": \"battery\", \"$options\": \"i\" } } },\n  { \"$project\": { \"review_id\": 1, \"product_id\": 1, \"text\": 1, \"_id\": 0 } },\n  { \"$limit\": 1000 }\n])",
+          "rows": [
+            {
+              "review_id": "R1",
+              "product_id": "A",
+              "text": "Great sound, but the battery dies after a few hours."
+            },
+            {
+              "review_id": "R3",
+              "product_id": "B",
+              "text": "The battery lasts the whole weekend."
+            },
+            {
+              "review_id": "R5",
+              "product_id": "D",
+              "text": "Battery drains far too fast."
+            },
+            {
+              "review_id": "R6",
+              "product_id": "E",
+              "text": "The battery died within a week."
+            }
+          ],
+          "error": null,
+          "llm_calls": 5,
+          "tokens": 5568
+        },
+        {
+          "step": "leaf",
+          "engine": "duckdb",
+          "nl": "Which products are blue and cost less than 100? Return product_id, name, color and price.",
+          "query": "SELECT product_id, name, color, price FROM products WHERE color = 'blue' AND price < 100",
+          "rows": [
+            {
+              "product_id": "A",
+              "name": "Headphones",
+              "color": "blue",
+              "price": 79.0
+            },
+            {
+              "product_id": "D",
+              "name": "Mouse",
+              "color": "blue",
+              "price": 25.0
+            }
+          ],
+          "error": null,
+          "llm_calls": 4,
+          "tokens": 8154
+        },
+        {
+          "step": "combine",
+          "key": "product_id",
+          "left": 4,
+          "right": 2,
+          "joined": 2
+        }
+      ],
+      "answer": [
+        [
+          "A",
+          "R1"
+        ],
+        [
+          "D",
+          "R5"
+        ]
+      ],
+      "gold": [
+        [
+          "A",
+          "R1"
+        ],
+        [
+          "D",
+          "R5"
+        ]
+      ],
+      "correct": true,
+      "error": null,
+      "seconds": 14.6,
+      "llm_calls": 9,
+      "tokens": 13722
+    }
+  ]
+}

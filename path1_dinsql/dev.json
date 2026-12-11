@@ -1,0 +1,27 @@
+[
+  {
+    "db_id": "shop",
+    "question": "Which products have at least one positive review?",
+    "query": "SELECT DISTINCT product_id FROM reviews WHERE sentiment = 'positive'"
+  },
+  {
+    "db_id": "shop",
+    "question": "Which products have an average rating of at least 4.5?",
+    "query": "SELECT product_id FROM ratings WHERE average_stars >= 4.5"
+  },
+  {
+    "db_id": "shop",
+    "question": "How many reviews does each product have?",
+    "query": "SELECT product_id, count(*) FROM reviews GROUP BY product_id"
+  },
+  {
+    "db_id": "shop",
+    "question": "Which products have a positive review and an average rating above 4.6?",
+    "query": "SELECT DISTINCT r.product_id FROM reviews AS r JOIN ratings AS t ON r.product_id = t.product_id WHERE r.sentiment = 'positive' AND t.average_stars > 4.6"
+  },
+  {
+    "db_id": "shop",
+    "question": "Which products have no positive reviews?",
+    "query": "SELECT product_id FROM ratings WHERE product_id NOT IN (SELECT product_id FROM reviews WHERE sentiment = 'positive')"
+  }
+]

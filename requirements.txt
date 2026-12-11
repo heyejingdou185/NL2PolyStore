@@ -1,0 +1,8 @@
+duckdb
+pandas
+pymongo
+openai
+langchain-mongodb
+langchain-openai
+langgraph
+python-dotenv

@@ -1,0 +1,6 @@
+[submodule "third_party/DIN-SQL"]
+	path = third_party/DIN-SQL
+	url = https://github.com/MohammadrezaPourreza/Few-shot-NL2SQL-with-prompting.git
+[submodule "third_party/langchain-mongodb"]
+	path = third_party/langchain-mongodb
+	url = https://github.com/langchain-ai/langchain-mongodb.git

@@ -1,0 +1,33 @@
+{
+  "correct": [
+    4,
+    20
+  ],
+  "semantic": [
+    0,
+    16
+  ],
+  "structured": [
+    4,
+    4
+  ],
+  "tokens": 9046,
+  "llm_calls": 4.0,
+  "seconds": 5.1,
+  "precision": 0.3,
+  "recall": 0.25,
+  "keyword_filters": 16,
+  "semantic_runs": 16,
+  "per_question": {
+    "Q1": "xx",
+    "Q2": "oo",
+    "Q3": "xx",
+    "Q4": "oo",
+    "Q5": "xx",
+    "Q6": "xx",
+    "Q7": "xx",
+    "Q8": "xx",
+    "Q9": "xx",
+    "Q10": "xx"
+  }
+}

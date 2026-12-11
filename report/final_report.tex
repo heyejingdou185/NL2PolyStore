@@ -1,0 +1,819 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt,parsep=0pt}
+
+% ---- links required by the course ----
+\newcommand{\codeurl}{\url{https://github.com/heyejingdou185/NL2PolyStore}}
+\newcommand{\dataurl}{\url{https://github.com/heyejingdou185/NL2PolyStore/tree/main/dataset}}
+
+\newcommand{\nl}[1]{``\textit{#1}''}
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\title{\textbf{NL2PolyStore: Query Decomposition Across\\
+Independently-Translated Heterogeneous Engines}\\[4pt]
+\large CP683 Graduate Project --- Final Report}
+\author{Hao Wu \and Kaiyu Li}
+\date{December 11, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Organizations often keep related data in different database engines, and each engine may already
+have its own natural-language (NL) interface. This project studies how to answer one NL question
+that needs a relational engine and a document engine together, while keeping each engine's
+NL-to-query translator as an unmodified black box. We build a coordination layer above the
+translators: it decomposes the question into NL sub-queries, orders them, passes join keys between
+engines, and combines the results. The plan is a \emph{query execution tree} with four node types
+(Leaf, Binding, Combine, Compute). We implement the layer over DuckDB with DIN-SQL and MongoDB with
+the official langchain-mongodb Text-to-MQL agent, add an LLM decomposer that proposes candidate
+trees, and evaluate 7 trees on a self-built benchmark of 10 cross-engine select-project-join
+questions with hand-labelled gold answers (140 tree executions, 2.1M tokens, gpt-4.1). All trees
+answer the questions that filter only on structured fields. On the 8 questions that filter on what a
+review \emph{says}, the best hand-written tree is right in only 44\% of runs, and the LLM
+decomposer's first choice in only 2 of 16 runs. The cause is not the tree shape but the translators: 112 of 114
+review-text filters became a keyword regex or \code{LIKE}. Adding one semantic check after the
+document leaf, still without modifying either translator, raises the best tree to 20/20 runs, against
+6/20 for a one-shot baseline that writes both queries directly and 4/20 for a centralized baseline
+that copies both data sets into DuckDB and uses DIN-SQL alone. On a second benchmark in another
+domain, with ordinary reviews, the semantic trees again rank first (16/20, against 10/20 for the best tree
+without the check and 8/20 and 4/20 for the two baselines).
+\end{abstract}
+
+\section{Introduction}
+Organizations commonly store related data in different engines, a practice known as polyglot
+persistence~\cite{sadalage}. A survey by Redgate reports that 79\% of organizations ran two or more
+database platforms in 2024, up from 62\% in 2020~\cite{redgate}. Polystore systems such as
+BigDAWG~\cite{bigdawg} let users query several stores at once, but they assume the user writes the
+query in a query language. Natural-language interfaces remove that assumption, and text-to-SQL is
+now a mature research area with benchmarks such as Spider~\cite{spider} and BIRD~\cite{bird} and
+prompting methods such as DIN-SQL~\cite{dinsql}. NL interfaces for document stores are much less
+mature: on matched schemas, one LLM scored 47\% on SQL but only 22\% on MongoDB's query language
+(MQL)~\cite{sm3}.
+
+These facts suggest a realistic setting. An organization has a relational engine and a document
+engine, each with its own NL translator, possibly built by different teams and with different
+accuracy. A user asks one question that needs both engines, for example \nl{Which blue products
+under \$100 have a review that complains about battery life?}, where products live in a relational
+table and reviews live in a document collection. No single translator can answer it, and we do not
+want to retrain or modify the translators.
+
+This project, \textbf{NL2PolyStore}, builds the layer above the translators. The layer splits the
+question into NL sub-queries for each engine, decides their order, passes join-key values from one
+result into another sub-query (a bind join~\cite{haas} in natural language), and combines the results.
+Because translators make mistakes, two plans that are equivalent in relational algebra can return
+different answers. The goal is therefore to choose the plan with the highest \emph{answer
+accuracy}, not the lowest cost.
+
+\paragraph{Contributions.}
+\begin{itemize}
+\item A problem formulation for NL querying over independently translated engines, with a uniform
+translator contract and a query execution tree with four node types (Section~\ref{sec:problem}).
+\item A working system over DuckDB + DIN-SQL and MongoDB + Text-to-MQL, including a tree executor
+with parallel leaves and an LLM decomposer that proposes candidate trees (Section~\ref{sec:system}).
+\item A small benchmark of 10 cross-engine questions whose reviews are written to separate meaning
+from keywords, with gold answers computed from hand labels (Section~\ref{sec:benchmark}).
+\item An evaluation of 7 trees and 2 baselines, an error analysis showing that the translators turn
+semantic conditions into keyword filters, and a semantic leaf that fixes most of these errors
+without touching the translators (Sections~\ref{sec:results}--\ref{sec:semantic}).
+\end{itemize}
+
+\section{Related Work}
+\label{sec:related}
+\paragraph{Text-to-SQL.} Spider~\cite{spider} and BIRD~\cite{bird} are the standard cross-domain
+text-to-SQL benchmarks. DIN-SQL~\cite{dinsql} decomposes SQL generation into schema linking, query
+classification, class-specific generation and self-correction, all with few-shot prompting of a
+general LLM. We use DIN-SQL unchanged as the relational translator. Other prompting methods such as
+DAIL-SQL~\cite{dailsql} could be swapped in behind the same contract.
+
+\paragraph{Text-to-NoSQL.} Work on NL interfaces for document stores is newer.
+SM3-Text-to-Query~\cite{sm3} builds a benchmark with matched SQL, MQL, Cypher and SPARQL versions
+of the same questions and finds a large accuracy gap between query languages. In practice, MongoDB
+publishes an official LangChain integration~\cite{lcmongo} whose Text-to-MQL agent follows the
+ReAct pattern~\cite{react}: it lists collections, inspects samples, writes a query and runs it. We use
+this agent unchanged as the document translator.
+
+\paragraph{Polystores and mediators.} Mediator architectures~\cite{wiederhold} and polystore systems
+such as BigDAWG~\cite{bigdawg} and CloudMdsQL~\cite{cloudmdsql} execute queries across heterogeneous
+stores, using wrappers that translate a common query into each native language. Haas et
+al.~\cite{haas} describe the bind join, in which values from one source are passed as parameters to
+another. Our Binding node applies the same idea, but the parameters are inserted into an NL
+sub-query and the native query is produced by an imperfect translator. The classical work assumes
+that wrappers are correct and optimizes cost; we assume translators are wrong some of the time and
+optimize accuracy.
+
+\paragraph{Question decomposition and LLM-powered data processing.} Decomposing a complex question
+into simpler ones is studied in question answering (for example QDMR~\cite{break}) and in prompting
+(least-to-most prompting~\cite{leasttomost}). Recent systems add LLM-based \emph{semantic operators}
+to data processing, such as filters and joins whose predicate is judged by a model:
+LOTUS~\cite{lotus}, Palimpzest~\cite{palimpzest}, and Table-Augmented Generation (TAG)~\cite{tag},
+which argues that text-to-SQL alone cannot answer questions that need world knowledge or semantic
+reasoning over the data. Our semantic check (Section~\ref{sec:semantic}) is a simple instance of a
+semantic filter; our finding that it is required inside the leaf supports the same argument in a
+cross-engine setting.
+
+\paragraph{Related benchmarks.} Table~\ref{tab:benchmarks} compares the benchmarks closest to our
+setting. Each covers part of it, but none has questions whose answer needs two engines joined on a key,
+with a separate NL translator per engine. Spider and BIRD have one relational database per question.
+SM3-Text-to-Query stores the same data in four engines, but each question is answered by one engine in
+one query language; it measures the gap between translators, not their coordination. TAG-style
+questions need semantic reasoning over text, but over a single relational database. This is why we
+built our own small benchmark (Section~\ref{sec:benchmark}). A natural extension is to derive
+cross-engine questions from these benchmarks, for example by moving the text-heavy tables of BIRD or the
+document version of SM3's data into MongoDB, so that larger and independently written question sets can
+be evaluated in the same way.
+
+\begin{table}[h]
+\centering\small
+\caption{Related benchmarks and which parts of our setting they cover.}
+\label{tab:benchmarks}
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Benchmark & Languages & Engines/question & Cross-engine join & Semantic filters \\
+\midrule
+Spider~\cite{spider} & SQL & 1 & no & no \\
+BIRD~\cite{bird} & SQL & 1 & no & partly \\
+SM3~\cite{sm3} & SQL, MQL, Cypher, SPARQL & 1 & no & no \\
+TAG~\cite{tag} & SQL + LLM & 1 & no & yes \\
+\textbf{Ours} (2) & SQL + MQL & 2 & yes (PK--FK) & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem Formulation}
+\label{sec:problem}
+\paragraph{Setting.} There are two engines owned by one organization with full access to both: a
+relational engine $E_{\mathrm{rel}}$ storing one table $T$, and a document engine $E_{\mathrm{doc}}$
+storing one collection $D$. They are linked by an exact primary-key/foreign-key equality
+$d.f = t.pk$. Each engine $E_i$ has its own translator $\tau_i$ (NL-to-SQL or NL-to-MQL). The
+translators are \emph{non-oracle}: the queries they generate may be wrong.
+
+The input is an NL question $q$ whose meaning is a select-project-join (SPJ) query over
+$T \bowtie D$; it returns joined records, without aggregation. Conditions on documents may be
+semantic (for example, a review that \emph{complains about} something), but the cross-engine join is
+always the exact PK--FK equality.
+
+\paragraph{Translator contract.} Every translator is used as a black box through one contract:
+\begin{itemize}
+\item \textbf{Input:} an NL sub-query $s$ (which may contain values bound from another result) and the
+engine's schema $\sigma_i$.
+\item \textbf{Output:} the native query $Q_i$ and its typed result rows $R_i$, or an explicit failure.
+\item \textbf{Independence:} translators share no state, are not trained together, and see only their
+own engine.
+\end{itemize}
+
+\paragraph{Query execution tree.} A plan $\pi$ for $q$ is a tree (in general a DAG, since a node may
+feed two parents) built from four node types:
+\begin{itemize}
+\item \textbf{Leaf} $(E_i, s)$: sends $s$ to $\tau_i$ and returns $R_i = \tau_i(s,\sigma_i)$.
+\item \textbf{Binding} $\beta$: takes the join-key values from an executed child, substitutes them into
+a sibling leaf's NL sub-query, and runs that leaf. This is a bind join expressed in natural language.
+\item \textbf{Combine}: merges two executed results with a fixed rule (here, an equi-join on the key).
+It makes no translator call.
+\item \textbf{Compute} $(E_i, s')$: after both children have executed, materializes their full results
+and sends a new NL sub-query $s'$ over them to a translator:
+$R = \tau_i(s', \sigma_i, R_{\mathrm{left}}, R_{\mathrm{right}})$.
+\end{itemize}
+
+\paragraph{Objective.} Let $a(\pi)$ be the set of joined records returned at the root and $a^*(q)$
+the gold answer. A run is correct when $a(\pi) = a^*(q)$ exactly; we also report precision and recall
+of the returned pairs. Let $\Pi(q)$ be the candidate trees. The goal is
+\[
+\pi^* = \arg\max_{\pi \in \Pi(q)} \mathrm{Acc}(\pi),
+\]
+where $\mathrm{Acc}(\pi)$ is the expected correctness over repeated runs. End-to-end wall-clock
+latency $\mathrm{lat}(\pi)$ and token use are reported separately; they are neither part of the
+objective nor constraints. This differs from classical cost-based optimization, which compares
+plans that are all correct: here, equivalent plans route the same condition through different
+translators and different wording, so they carry different translation risk.
+
+\paragraph{Scope.} Two engines, one table and one collection, exact PK--FK joins, and SPJ queries.
+More engines, several tables per engine, approximate joins and aggregation are left to future work.
+
+\section{System}
+\label{sec:system}
+All components use gpt-4.1 at temperature 0 through the OpenAI API. Figure~\ref{fig:arch} shows the
+architecture.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\small, minimum height=8mm, inner sep=4pt},
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box, minimum width=4.2cm] (q) {NL question $q$};
+\node[box, below=5mm of q, minimum width=4.2cm, fill=blue!6] (dec) {Decomposer\\\footnotesize(hand-written or LLM)};
+\node[box, below=5mm of dec, minimum width=4.2cm, fill=blue!6] (ex) {Tree executor\\\footnotesize Leaf $\cdot$ Binding $\cdot$ Combine $\cdot$ Compute};
+\node[box, below left=11mm and -0.6cm of ex, fill=gray!10] (t1) {DIN-SQL\\\footnotesize NL $\to$ SQL (black box)};
+\node[box, below right=11mm and -0.6cm of ex, fill=gray!10] (t2) {Text-to-MQL agent\\\footnotesize NL $\to$ MQL (black box)};
+\node[box, below=5mm of t1] (e1) {DuckDB\\\footnotesize \texttt{products}};
+\node[box, below=5mm of t2] (e2) {MongoDB\\\footnotesize \texttt{reviews}};
+\node[box, right=1.3cm of ex, minimum width=2.6cm] (ans) {Answer\\\footnotesize (product, review) pairs};
+\draw[arr] (q) -- (dec);
+\draw[arr] (dec) -- node[right,font=\footnotesize]{tree $\pi$} (ex);
+\draw[arr] (ex) -- node[left,font=\footnotesize,pos=0.4]{NL sub-query} (t1);
+\draw[arr] (ex) -- node[right,font=\footnotesize,pos=0.4]{NL sub-query} (t2);
+\draw[arr] (t1) -- (e1); \draw[arr] (t2) -- (e2);
+\draw[arr] (ex) -- (ans);
+\node[draw, dashed, gray, rounded corners=2pt, inner sep=6pt, fit=(t1)(t2)(e1)(e2)] (bb) {};
+\node[font=\footnotesize, gray, below=1pt of bb] {unmodified translators and engines};
+\end{tikzpicture}
+\caption{NL2PolyStore architecture. The coordination layer (blue) only sends NL sub-queries and
+reads typed rows; it never writes SQL or MQL itself.}
+\label{fig:arch}
+\end{figure}
+
+\subsection{Relational translator: DIN-SQL}
+DIN-SQL~\cite{dinsql} runs, per question, schema linking, classification into EASY / NON-NESTED /
+NESTED, class-specific SQL generation, and self-correction (four LLM calls). Its published code
+could not be run as is: it contains a placeholder line (\code{API\_KEY = \#key}) that is not valid
+Python, requires the pre-1.0 OpenAI SDK, and pins packages that no longer install on current Python.
+We therefore load its prompts and helper functions unchanged and re-implement only the per-question
+loop with the current SDK and the same parameters. Two further adaptations were needed:
+\begin{itemize}
+\item DIN-SQL's prompts were written for 2023 completion models and end with \code{SELECT}, expecting
+the model to continue the query. Current chat models instead return a complete statement, often in a
+fenced code block with prose. Without a small extraction step, our first sanity run scored 0/5; with
+it, 5/5.
+\item DIN-SQL expects a Spider-format \code{tables.json}. We generate it from the DuckDB catalog and
+include Spider's \code{college\_2} schema, which its few-shot examples refer to.
+\end{itemize}
+A DIN-SQL call uses about 8--10k tokens, mostly the few-shot examples in its prompts.
+
+\subsection{Document translator: Text-to-MQL agent}
+We follow MongoDB's official example~\cite{lcmongo}: a LangGraph ReAct agent with
+\code{MongoDBDatabaseToolkit} and the official system prompt. Besides the agent's final text answer,
+we record the MQL it executed and the raw result, which Binding and Combine need. The official prompt
+caps results at \code{top\_k = 5} rows; in a Binding node this would silently truncate the list of
+key values, so we raise it to 1000. A call uses about 5 LLM calls and 5.4k tokens. In a sanity check on
+our first data set, DIN-SQL answered 5/5 and the MQL agent 4/4 test questions.
+
+\subsection{Tree executor}
+The executor (\code{polystore/tree.py}) evaluates a tree recursively. A node used by two parents (for
+example, a leaf that feeds both a Binding and a Combine) runs once. Binding collects the distinct
+key values of its source, quotes them and substitutes them for the placeholder \code{\{values\}} in
+the target leaf's NL text; if there are no values, it returns an empty result without calling the
+translator. Combine is an in-memory equi-join on the key. Compute materializes each input result as
+a table in a scratch DuckDB database (column types are inferred from the rows) and sends its NL
+sub-query to DIN-SQL with the scratch schema. Independent children of a Combine or Compute that use
+different translators run in parallel. Any translator error, rate-limit failure or failed query is
+an explicit failure of the whole tree, which counts as a wrong answer. Every step is logged with its
+NL text, native query, row count, tokens and time.
+
+\subsection{LLM decomposer}
+The decomposer (\code{polystore/decomposer.py}) makes one LLM call in JSON mode. Its prompt describes
+the two schemas, says that each translator only sees its own database, and defines the four step types
+(\code{leaf}, \code{bind}, \code{combine}, \code{compute}). It is asked for up to three structurally
+different candidate plans, best first, each a list of named steps whose last step is the answer. The
+plans are parsed into tree nodes; a malformed plan (unknown step, missing placeholder, bad engine) is
+recorded as invalid. The decomposer is told nothing about how accurate each translator is.
+
+\section{Benchmark and Experimental Setup}
+\label{sec:benchmark}
+\paragraph{Data.} DuckDB holds \code{products(product\_id, name, color, price)} with 16 consumer
+electronics products. MongoDB holds \code{reviews \{review\_id, product\_id, stars, text\}} with 30
+reviews. Each review is hand-labelled with topic--polarity labels (for example \code{battery-} for a
+battery complaint, \code{sound+} for praise of the sound). The labels are never stored in MongoDB;
+they are used only to compute gold answers. Several reviews are written to separate meaning from
+keywords, for example:
+\begin{itemize}
+\item \nl{Charging it every night is annoying; it never makes it to the evening.} --- a battery
+complaint without the word ``battery'';
+\item \nl{Charges my phone twice; no complaints about the battery at all.} --- praise that contains
+both ``complaints'' and ``battery'';
+\item \nl{Deep bass and crystal clear dialogue.} --- praise of the sound without the word ``sound''.
+\end{itemize}
+
+\paragraph{Questions.} We wrote 10 SPJ questions (Table~\ref{tab:questions}). Each asks for the
+(product, review) pairs that satisfy a condition on products and a condition on reviews, joined on
+\code{product\_id}. Two questions (Q2, Q4) filter reviews only on \code{stars}; we call them
+\emph{stars-only}. The other eight filter on what the review says; we call them \emph{text questions}.
+Gold answers are computed from the data and the hand labels, not by a model. We know of no public
+benchmark with two engines, each with its own NL translator, and cross-engine joins, which is why we
+built this one.
+
+\begin{table}[t]
+\centering\small
+\caption{The 10 benchmark questions. $^*$ = stars-only; the others are text questions.
+$|a^*|$ = number of gold (product, review) pairs.}
+\label{tab:questions}
+\begin{tabular}{@{}llc@{}}
+\toprule
+ID & Question & $|a^*|$ \\
+\midrule
+Q1 & Which blue products under \$100 have a review that complains about battery life? & 2 \\
+Q2$^*$ & Which products that cost more than \$100 have a 5-star review? & 5 \\
+Q3 & Which black products have a review that praises the sound? & 1 \\
+Q4$^*$ & Which products under \$50 have a review with 2 stars or fewer? & 6 \\
+Q5 & Which red products have a review that complains about comfort? & 2 \\
+Q6 & Which products over \$100 have a review that complains about battery life? & 2 \\
+Q7 & Which products priced between \$30 and \$100 have a review that praises the battery life? & 2 \\
+Q8 & Which white or silver products have a review that reports a shipping or delivery problem? & 2 \\
+Q9 & Which products under \$60 have a review that complains about build quality or durability? & 3 \\
+Q10 & Which blue products have a review with at least 3 stars that talks about the sound? & 2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Trees.} For every question we instantiate four hand-written tree shapes
+(Figure~\ref{fig:trees}) from two templated sub-conditions, one on products and one on reviews:
+\begin{itemize}
+\item \textbf{A, bind join MongoDB$\to$DuckDB:} find matching reviews first; bind their product ids
+into the DuckDB sub-query; Combine.
+\item \textbf{B, independent leaves:} both sub-queries run in parallel; Combine joins on
+\code{product\_id}.
+\item \textbf{C, bind join DuckDB$\to$MongoDB:} find matching products first; bind their ids into the
+MongoDB sub-query; Combine.
+\item \textbf{D, Compute:} the DuckDB leaf and a leaf that lists every review; one new NL sub-query,
+sent to DIN-SQL over both materialized results, applies the review condition and the join.
+\end{itemize}
+In addition, the LLM decomposer proposes up to three candidates per question (LLM-1 to LLM-3, in its
+own order), giving 7 trees per question.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  n/.style={draw, rounded corners=2pt, font=\scriptsize, align=center, inner sep=2.5pt, minimum height=5mm},
+  leafm/.style={n, fill=green!10}, leafd/.style={n, fill=orange!12},
+  op/.style={n, fill=gray!12},
+  e/.style={-{Stealth[length=1.5mm]}},
+  b/.style={-{Stealth[length=1.5mm]}, dashed, blue!70!black},
+  level distance=10mm]
+% A
+\begin{scope}
+\node[font=\small\bfseries] at (0,0.7) {A};
+\node[op] (ac) at (0,0) {Combine};
+\node[leafm] (am) at (-1.05,-1.15) {Leaf\\MongoDB};
+\node[leafd] (ad) at (1.05,-1.15) {Leaf\\DuckDB};
+\draw[e] (am) -- (ac); \draw[e] (ad) -- (ac);
+\draw[b] (am) -- node[above,font=\tiny]{ids} (ad);
+\end{scope}
+% B
+\begin{scope}[xshift=4.0cm]
+\node[font=\small\bfseries] at (0,0.7) {B};
+\node[op] (bc) at (0,0) {Combine};
+\node[leafm] (bm) at (-1.05,-1.15) {Leaf\\MongoDB};
+\node[leafd] (bd) at (1.05,-1.15) {Leaf\\DuckDB};
+\draw[e] (bm) -- (bc); \draw[e] (bd) -- (bc);
+\node[font=\tiny] at (0,-1.1) {$\parallel$};
+\end{scope}
+% C
+\begin{scope}[xshift=8.0cm]
+\node[font=\small\bfseries] at (0,0.7) {C};
+\node[op] (cc) at (0,0) {Combine};
+\node[leafd] (cd) at (-1.05,-1.15) {Leaf\\DuckDB};
+\node[leafm] (cm) at (1.05,-1.15) {Leaf\\MongoDB};
+\draw[e] (cd) -- (cc); \draw[e] (cm) -- (cc);
+\draw[b] (cd) -- node[above,font=\tiny]{ids} (cm);
+\end{scope}
+% D
+\begin{scope}[xshift=12.0cm]
+\node[font=\small\bfseries] at (0,0.7) {D};
+\node[op] (dc) at (0,0) {Compute\\(DIN-SQL)};
+\node[leafd] (dd) at (-1.15,-1.2) {Leaf\\DuckDB};
+\node[leafm] (dm) at (1.0,-1.2) {Leaf MongoDB\\(all reviews)};
+\draw[e] (dd) -- (dc); \draw[e] (dm) -- (dc);
+\end{scope}
+\end{tikzpicture}
+\caption{The four hand-written tree shapes. Dashed arrows are Binding: key values from one leaf are
+substituted into the other leaf's NL sub-query before it runs. In B the two leaves run in parallel.}
+\label{fig:trees}
+\end{figure}
+
+\paragraph{Runs and metrics.} Each tree is run twice per question (10 questions $\times$ 7 trees
+$\times$ 2 runs $=$ 140 tree executions, 2.1M tokens in total). A run is correct when the returned set of
+(product\_id, review\_id) pairs equals the gold set exactly; a failed run counts as wrong. We report
+correct runs out of all runs, split into stars-only and text questions, together with mean precision,
+recall, tokens, LLM calls and wall-clock seconds per run. Two runs are few, so we also report how
+often both runs agree.
+
+\paragraph{Identical settings for all methods.} Every method compared in this report, the four
+hand-written trees, the three decomposer candidates, the two semantic trees and the three baselines, is
+run on the same 10 questions, the same data (16 products, 30 reviews), the same gold answers and the
+same scoring, with gpt-4.1 at temperature 0 and two runs per question. No method is trained, so there
+are no training samples and no train/test split: all methods are only tested on these 10 questions.
+The only difference is when the runs were made: the hand-written trees and the decomposer
+(Section~\ref{sec:results}) ran on November 22, 2026, and the semantic trees and baselines
+(Section~\ref{sec:semantic}) on December 1, 2026, and the centralized baseline and all of benchmark~2 (Section~\ref{sec:bench2}) on December 11, 2026,
+with the same code for data loading, gold answers and
+scoring; we checked that the questions and gold answers stored in all result files are identical. The
+translator sanity checks mentioned in Section~\ref{sec:system} used an earlier data set and are not
+compared with these results.
+
+\section{Results: Hand-Written Trees and the LLM Decomposer}
+\label{sec:results}
+
+\begin{table}[t]
+\centering\small
+\caption{Hand-written trees, mean per run over 10 questions $\times$ 2 runs.
+Text = 8 text questions (16 runs); Stars = 2 stars-only questions (4 runs).}
+\label{tab:hand}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Tree & All & Text & Stars & Precision & Recall & Tokens & Time (s) \\
+\midrule
+A (bind Mongo$\to$Duck) & 11/20 & 7/16 (44\%) & 4/4 & 0.62 & 0.65 & 12.7k & 9.1 \\
+B (independent)         & 10/20 & 6/16 (38\%) & 4/4 & 0.62 & 0.60 & 14.1k & 5.7 \\
+C (bind Duck$\to$Mongo) & 6/20  & 2/16 (13\%) & 4/4 & 0.50 & 0.50 & 14.1k & 9.1 \\
+D (Compute)             & 4/20  & 0/16 (0\%)  & 4/4 & 0.30 & 0.25 & 24.2k & 12.1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Stars-only questions are solved; text questions are not.} Table~\ref{tab:hand} shows that
+every tree answers both stars-only questions in every run. On the eight text questions, tree A is best
+(44\%), followed by B (38\%), C (13\%) and the Compute tree D (0\%). Tree B is the fastest (5.7\,s)
+because its two leaves run in parallel; A and C must wait for the first leaf before the bound leaf
+can start. Tree D is the most expensive (24.2k tokens, 13 LLM calls) because it adds a third DIN-SQL
+call.
+
+\paragraph{Per question.} Table~\ref{tab:perq} breaks the results down. Tree A answers five questions
+correctly in both runs. Choosing the best tree separately for each question (an oracle over all seven
+trees) still gives only five questions: four questions (Q3, Q5, Q6, Q9) are never answered by any
+tree, so tree choice cannot fix them. The runs are fairly stable: in 67 of 70 (question, tree) cells
+(96\%) the two runs give the same verdict, although outputs are not fully deterministic at
+temperature 0.
+
+\begin{table}[t]
+\centering\small
+\caption{Correct runs out of 2 for each question and tree. $^*$ = stars-only. LLM-1..3 are the
+decomposer's candidates in its own order (its first choice is LLM-1).}
+\label{tab:perq}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+ & A & B & C & D & LLM-1 & LLM-2 & LLM-3 \\
+\midrule
+Q1  & 2 & 2 & 0 & 0 & 0 & 1 & 1 \\
+Q2$^*$ & 2 & 2 & 2 & 2 & 2 & 2 & 2 \\
+Q3  & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Q4$^*$ & 2 & 2 & 2 & 2 & 2 & 2 & 2 \\
+Q5  & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Q6  & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Q7  & 1 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Q8  & 2 & 2 & 0 & 0 & 0 & 0 & 0 \\
+Q9  & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+Q10 & 2 & 2 & 2 & 0 & 2 & 2 & 2 \\
+\midrule
+Total & 11 & 10 & 6 & 4 & 6 & 7 & 7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{The LLM decomposer writes valid trees but ranks the weakest first.} All 30 candidates
+(3 per question) were valid and ran; none used an invalid step. However, the decomposer proposed the
+same three shapes for almost every question and in the same order: first DuckDB$\to$MongoDB bind
+(shape C, 10 times), then MongoDB$\to$DuckDB bind (shape A, 10 times), then independent leaves
+(shape B, 9 times); only one candidate used Compute. Its first choice is right in 6 of 20 runs
+(30\%), compared with 11 of 20 (55\%) for hand tree A, and across all its candidates it is right in 20
+of 60 runs. The decomposer sees only the schemas, so it cannot know that MongoDB-first works better
+with these translators. Its wording also differs from ours: on Q8 our tree B is right in both runs,
+but its version of the same shape is not, because its sub-query led the MQL agent to a narrower regex.
+The decomposer is cheap (one call, about 1.1k tokens per question) compared with executing a tree
+(12.7k--24.2k tokens).
+
+\section{Error Analysis: Why Trees Fail}
+\label{sec:errors}
+We inspected every native query generated for the eight text questions. Of the 114 leaf and Compute
+queries that were asked to filter review text, 112 were keyword matches (\code{\$regex} in MQL or
+\code{LIKE} in SQL); the other two returned reviews without any text filter. Neither translator ever
+judged meaning. This single behaviour explains most failures:
+
+\paragraph{Q3: ``praises the sound'' became the keyword ``sound''.} The MQL agent wrote
+\code{\{"text": \{"\$regex": "sound"\}\}}. The only gold review, \nl{Deep bass and crystal clear
+dialogue}, does not contain the word, so it was missed, while \nl{The sound is muddy unless you turn it
+way up}, a complaint, was returned. Every tree failed.
+
+\paragraph{Q6: ``complains about battery life'' became ``battery''.} The regex keeps \nl{The battery
+lasts the whole weekend} (praise) and misses \nl{it never makes it to the evening} (a complaint without
+the keyword). Q5 (comfort) and Q9 (build quality) fail for the same reason: the complaints use words
+such as ``rash'', ``snapped'' or ``frayed''.
+
+\paragraph{Q1: same condition, different tree, different keyword.} The tree shape influences the
+wording a translator sees, and therefore the keyword it picks. In trees A and B the MongoDB sub-query
+was the plain condition, and the agent searched for ``battery'' (case-insensitive); the DuckDB filter
+then removed the false positives by color and price, so the final answer was right: an error in one
+leaf was \emph{masked} by the other. In tree C the bound sub-query (ids plus condition) led the agent
+to search for ``battery life'', which matched no gold review. In tree D, DIN-SQL wrote
+\code{text LIKE '\%battery life\%'}, which is case-sensitive in DuckDB, and also returned nothing.
+
+\paragraph{Compute does not help here.} Moving the text filter from the MQL agent to DIN-SQL (tree D)
+does not change the behaviour: DIN-SQL also writes a keyword \code{LIKE}, now case-sensitive, and the
+tree costs about 70\% more tokens than tree B. The general lesson is that, for this class of questions,
+the choice among tree shapes matters mainly through the words that reach each leaf. A better tree
+cannot recover a condition that the leaf's translator cannot express. The next step is therefore a
+leaf that reads meaning, not more tree shapes.
+
+\section{Semantic Leaves and Baselines}
+\label{sec:semantic}
+\paragraph{Semantic check.} We add one node type, \textbf{Check}, after the MongoDB leaf. The leaf
+asks the unmodified MQL agent for every review (30 documents here); the Check makes one LLM call that
+reads the returned reviews and keeps those that satisfy the review condition by meaning, using the
+\code{stars} field when the condition mentions stars. The rest of the tree is unchanged. We apply it to
+trees A and B, giving \textbf{A-sem} and \textbf{B-sem}. Neither translator is modified; the Check is
+part of the coordination layer.
+
+\paragraph{Baselines.} We compare against three methods without decomposition:
+\begin{itemize}
+\item \textbf{One-shot:} one LLM call sees both schemas and the full question and writes one DuckDB SQL
+query and one MongoDB find filter itself; we run both and join on \code{product\_id}. This stands in
+for a single shared translator for both engines.
+\item \textbf{Centralized (DIN-SQL only):} the common alternative to querying two engines. The reviews
+are copied (ETL) into DuckDB as a second table \code{reviews(review\_id, product\_id, stars, text)} with a
+foreign key to \code{products}, and the full question is sent to the unmodified DIN-SQL, which answers it
+with one SQL query over both tables. This uses the more mature of the two translators for everything.
+\item \textbf{In-context:} one LLM call sees all 16 products and 30 reviews in its prompt and returns the
+answer pairs directly. This is only possible because the data is tiny, so it is a reference point, not
+a method.
+\end{itemize}
+All methods use the same questions, gold answers, model and scoring, with two runs each
+(Section~\ref{sec:benchmark}).
+
+\begin{table}[t]
+\centering\small
+\caption{Semantic leaves and baselines, mean per run over 10 questions $\times$ 2 runs.
+Hand tree A is repeated from Table~\ref{tab:hand} for reference.}
+\label{tab:final}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Method & All & Text & Stars & Precision & Recall & Tokens & Time (s) \\
+\midrule
+A-sem (tree A + Check) & \textbf{20/20} & \textbf{16/16} & 4/4 & 1.00 & 1.00 & 16.5k & 15.0 \\
+B-sem (tree B + Check) & 19/20 & 15/16 & 4/4 & 0.98 & 1.00 & 16.2k & 10.4 \\
+Hand tree A            & 11/20 & 7/16  & 4/4 & 0.62 & 0.65 & 12.7k & 9.1 \\
+One-shot               & 6/20  & 2/16  & 4/4 & 0.50 & 0.40 & 0.2k  & 0.9 \\
+Centralized (DIN-SQL only) & 4/20 & 0/16 & 4/4 & 0.30 & 0.25 & 9.0k & 5.1 \\
+In-context (reference) & 8/20  & 8/16  & 0/4 & 0.93 & 0.85 & 1.6k  & 0.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, width=0.74\textwidth, height=5.2cm,
+  xmin=0, xmax=100, xlabel={Correct runs on the 8 text questions (\%)},
+  symbolic y coords={Centralized,D Compute,One-shot,C,LLM first choice,B,A,In-context,B-sem,A-sem},
+  ytick=data, yticklabel style={font=\small}, xticklabel style={font=\small},
+  bar width=7pt, nodes near coords, nodes near coords style={font=\scriptsize},
+  every node near coord/.append style={xshift=1pt},
+  axis x line*=bottom, axis y line*=left, enlarge y limits=0.08]
+\addplot[fill=blue!45, draw=none] coordinates {
+  (0,Centralized) (0,D Compute) (12.5,One-shot) (12.5,C) (12.5,LLM first choice) (37.5,B) (43.75,A)
+  (50,In-context) (93.75,B-sem) (100,A-sem)};
+\end{axis}
+\end{tikzpicture}
+\caption{Accuracy on the text questions (16 runs per method). ``LLM first choice'' is the decomposer's
+top-ranked candidate (2 of its 16 text runs).}
+\label{fig:bars}
+\end{figure}
+
+\paragraph{Results.} Table~\ref{tab:final} and Figure~\ref{fig:bars} show that reading meaning in the
+leaf fixes the text questions. A-sem answers all 20 runs correctly, including the four questions that no
+tree could answer before; B-sem answers 19 of 20. Its one miss is a Q9 run in which the Check also kept
+two battery complaints (\nl{The battery died within a week}) as complaints about durability, which is
+a defensible reading of an ambiguous condition. The cost is moderate: A-sem uses about 30\% more tokens
+than hand tree A (16.5k vs.\ 12.7k) because the Check reads every review, and it is slower (15.0\,s vs.\
+9.1\,s) because the leaf returns all reviews and the Check runs before the bound DuckDB leaf. B-sem
+keeps the parallel leaves and is faster (10.4\,s).
+
+The one-shot baseline is cheap but writes the same kind of keyword filter itself (for example
+\code{\{"text": \{"\$regex": "sound", "\$options": "i"\}\}} for Q3), so it answers only 2 of 16 text runs.
+This shows that the gap is not caused by our decomposition: a single model that sees both schemas makes
+the same keyword error. The centralized baseline removes the cross-engine problem entirely: one
+translator sees both tables and always writes a correct join, which is why it answers both stars-only
+questions. But DIN-SQL turns every text condition into \code{LIKE} (16 of 16 text runs), for example
+\code{text LIKE '\%battery life\%'} for Q1 and Q6, and \code{LIKE} is case-sensitive in DuckDB, so on Q10
+it also misses \nl{Sounds tinny at high volume}. It answers 0 of 16 text runs, like the Compute tree D,
+which also sends the text filter to DIN-SQL. So moving all data into one engine, at the cost of an ETL
+pipeline, does not help either: the bottleneck is how the text condition is translated, not the number
+of engines. The in-context reference reads meaning and gets half of the text runs right, but
+it fails both stars-only questions in every run, by dropping rows from exact filters (for example, one of
+the six reviews with two stars or fewer under \$50). Exact structured filters belong in the engines, and
+semantic conditions need a model that reads the text; the semantic tree combines both.
+
+\section{A Second Benchmark: Restaurants}
+\label{sec:bench2}
+Benchmark~1 was written to separate meaning from keywords, so one may ask whether the results only hold on
+such adversarial data. We therefore built a second benchmark in a different domain, with reviews phrased the
+way ordinary restaurant reviews are, and evaluated the main methods on it under the same settings.
+
+\paragraph{Data and questions.} DuckDB holds a table \code{restaurants} (restaurant\_id, name, cuisine,
+neighborhood, price) with 16 restaurants; price is the average price per person. MongoDB holds a
+collection \code{reviews} (review\_id, restaurant\_id, stars, text) with 32 reviews, joined on \code{restaurant\_id}. Each review is
+hand-labelled with topic--polarity labels over eight topics (food, service, wait, value, portion,
+cleanliness, noise, ambience); as before, the labels are used only to compute gold answers. Many reviews use
+the obvious word (\nl{The place was dirty}), others do not (\nl{we waited almost an hour for a table},
+\nl{Way too expensive for what you get}). Table~\ref{tab:b2questions} lists the 10 questions: two filter on
+stars only and eight on what the review says.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Benchmark~2 questions (slightly shortened; see \code{dataset/bench2/questions.json}). $^*$ = stars-only. $|a^*|$ = number of gold (restaurant, review) pairs.}
+\label{tab:b2questions}
+\begin{tabular}{@{}llc@{}}
+\toprule
+ID & Question & $|a^*|$ \\
+\midrule
+Q1 & Which downtown restaurants have a review that complains about slow service or a long wait? & 2 \\
+Q2$^*$ & Which restaurants with an average price under \$20 have a 5-star review? & 3 \\
+Q3 & Which Italian restaurants have a review that praises the food? & 3 \\
+Q4$^*$ & Which uptown restaurants have a review with 2 stars or fewer? & 4 \\
+Q5 & Which restaurants over \$35 have a review that complains about the price or value? & 2 \\
+Q6 & Which restaurants under \$25 have a review that complains about cleanliness? & 3 \\
+Q7 & Which midtown restaurants have a review that complains about noise? & 1 \\
+Q8 & Which downtown or uptown restaurants have a review complaining about rude or bad service? & 3 \\
+Q9 & Which Japanese restaurants have a review that complains about small portions? & 1 \\
+Q10 & Which restaurants under \$30 have a review with $\geq$4 stars praising the value for money? & 3 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Methods and settings.} We run the five main methods: hand-written tree A (the translators as
+they are), A-sem and B-sem (with the semantic Check), the one-shot baseline and the centralized DIN-SQL-only
+baseline. The tree templates, prompts, translators, model (gpt-4.1, temperature 0), two runs per question
+and exact-match scoring are the same as on benchmark~1; only the schema names in the sub-queries and
+baseline prompts change.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Benchmark~2 results, mean per run over 10 questions $\times$ 2 runs (same settings as Table~\ref{tab:final}).}
+\label{tab:bench2}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Method & All & Text & Stars & Precision & Recall & Tokens & Time (s) \\
+\midrule
+A-sem (tree A + Check) & \textbf{16/20} & \textbf{12/16} & 4/4 & 0.97 & 0.97 & 16.8k & 15.2 \\
+B-sem (tree B + Check) & \textbf{16/20} & \textbf{12/16} & 4/4 & 0.97 & 0.97 & 16.6k & 9.6 \\
+Hand tree A            & 10/20 & 6/16 & 4/4 & 0.70 & 0.57 & 11.9k & 10.7 \\
+One-shot               & 8/20  & 4/16 & 4/4 & 0.47 & 0.50 & 0.2k  & 1.1 \\
+Centralized & 4/20 & 0/16 & 4/4 & 0.45 & 0.30 & 9.2k & 5.5 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:bench2} shows the same ranking as on benchmark~1. The semantic trees are
+best (16/20 each, 12/16 text runs, precision and recall 0.97), followed by hand tree A (10/20), the one-shot
+baseline (8/20) and the centralized baseline (4/20). All methods answer both stars-only questions in every
+run. As expected with ordinary reviews, the keyword-based methods do better than on benchmark~1 when a
+review uses the obvious word: hand tree A answers Q5, Q6 and Q7 in both runs. They still fail as soon as the
+wording differs: for Q1 the MQL agent searched for \code{"slow service"} or \code{"long wait"} and missed
+\nl{we waited almost an hour for a table}; for Q9 \code{"small portion"} missed \nl{Tiny portions for the
+price}; for Q8 \code{"rude"} or \code{"bad service"} missed the two other service complaints. The centralized
+baseline again writes only \code{LIKE} filters (for example \code{text LIKE '\%noise\%'} for Q7, which misses
+\nl{it is so loud}), and on Q3 and Q9 both it and the one-shot baseline also compared \code{cuisine =
+'Italian'} (or \code{'Japanese'}) with the stored lower-case value, so they returned nothing.
+
+\paragraph{The remaining errors are ambiguous labels.} The semantic trees fail only on Q3 and Q10, in both
+runs and with the same decision each time. On Q3 the Check left out \nl{Good pasta, but we waited almost an
+hour for a table}, a mixed review that our labels count as praise of the food. On Q10 it also kept \nl{Huge
+portions of dumplings, easily enough for two} as praise of value for money, which our labels count only as
+praise of the portion size. Both readings are defensible; we kept the labels as they were written before the
+runs instead of changing them after seeing the results. These cases show that, once the leaf reads meaning,
+the limit is how precisely the condition is defined, not keyword matching.
+
+\paragraph{Summary over both benchmarks.} Over the 40 runs of both benchmarks, A-sem is right in 36, hand
+tree A in 21, the one-shot baseline in 14 and the centralized baseline in 8. The advantage of the semantic
+leaf is smaller on ordinary reviews than on adversarial ones (12/16 vs.\ 6/16 text runs over hand tree A,
+instead of 16/16 vs.\ 7/16), but it holds in a second domain with differently written data.
+
+\section{Discussion}
+\paragraph{What the tree choice buys.} Without semantic leaves, the best tree (A) is right in 55\% of
+runs and the worst (D) in 20\%, so the choice of tree matters. But per-question oracle choice does not
+raise the number of questions answered in both runs above tree A's five, because the dominant error is
+inside the leaves. With semantic leaves, both A-sem and B-sem are nearly perfect and the choice between
+them becomes a latency trade-off (B-sem is about 30\% faster). In other words, tree selection is useful
+only once leaf accuracy is high enough for different trees to fail differently.
+
+\paragraph{Errors can be masked or exposed.} In tree A the DuckDB leaf only checks products whose ids
+came from the MongoDB leaf, and in all bound or combined trees the structured filter removes false
+positives of the text filter if those reviews belong to products that fail the product condition. This
+masking explains why trees A and B are right on Q1 even with a crude regex, and why accuracy depends on
+the data as well as the translators.
+
+\paragraph{The translators as black boxes.} Keeping the translators unmodified worked: the whole layer
+talks to them only through NL sub-queries and typed rows, and the semantic fix was added in the layer.
+It did require knowing two implementation details of the black boxes: DIN-SQL's output format, and the
+MQL agent's default row cap, which would otherwise silently break bind joins.
+
+\section{Limitations}
+\begin{itemize}
+\item \textbf{Small, self-built benchmarks.} There are two benchmarks of 10 questions each (16 products and 30
+reviews; 16 restaurants and 32 reviews), and we wrote and labelled the data ourselves. Benchmark~1 was
+designed to expose keyword matching; benchmark~2 uses ordinary reviews, but its labels can still be ambiguous
+(Section~\ref{sec:bench2}). The absolute accuracies are not representative of real review data.
+\item \textbf{One model and two runs.} All components use gpt-4.1 at temperature 0, and every
+configuration was run only twice. Differences of one or two runs are within noise.
+\item \textbf{The Check reads every review.} This is feasible for 30 documents but not for a real
+collection. At scale, the leaf would need a cheaper pre-filter (for example, vector search) before the
+Check, and that pre-filter could reintroduce recall errors.
+\item \textbf{Narrow query class.} Two engines, one table and one collection, exact PK--FK joins and SPJ
+queries only. Aggregation, several tables per engine, approximate joins and more engines are not covered.
+\item \textbf{Hand-written templates.} Trees A--D are instantiated from hand-written sub-conditions; only
+the decomposer candidates are generated automatically.
+\end{itemize}
+
+\section{Conclusion and Future Work}
+NL2PolyStore answers cross-engine NL questions by keeping each engine's translator as a black box and
+choosing an execution tree above them. On our benchmark, every tree answers questions that filter only
+on structured fields, but no tree shape can rescue semantic conditions, because both translators turn
+them into keyword filters (112 of 114 text filters). An LLM decomposer produces valid trees cheaply, but
+without knowledge of translator behaviour it ranks the weakest shape first (first choice right in 30\% of all runs vs.\ 55\% for the best
+hand tree). Adding a semantic check inside the document leaf, still without modifying the translators,
+raises the best tree from 11/20 to 20/20 runs, while a one-shot baseline that writes both queries itself
+reaches only 6/20, and a centralized baseline that copies all data into DuckDB and uses DIN-SQL alone
+reaches 4/20. A second benchmark in another domain, with ordinary reviews, confirms the ranking: the semantic
+trees reach 16/20, the best tree without the check 10/20, and the two baselines 8/20 and 4/20; the remaining
+errors come from ambiguous conditions rather than keyword matching.
+
+Future work follows from these results:
+\begin{itemize}
+\item \textbf{Scale the semantic leaf} with a vector or full-text pre-filter before the Check, and measure
+the recall it loses.
+\item \textbf{A translator-aware decomposer} that is given, or learns, how each translator behaves, so
+that it ranks candidates by expected accuracy instead of schema alone.
+\item \textbf{A larger benchmark and more related benchmarks:} 50 or more questions, ideally built on
+real review data and with labels from more than one annotator; cross-engine versions of existing
+benchmarks such as BIRD and SM3-Text-to-Query (Table~\ref{tab:benchmarks}); more repeated runs and other
+LLMs.
+\item \textbf{Training a decomposer.} The per-tree evaluation already produces question $\to$ best-tree
+labels; with a larger benchmark these could be used to train the decomposition model, still without
+fine-tuning the translators.
+\item \textbf{Broader queries:} aggregation, more tables and engines, and type conversion of bound values
+between engines.
+\end{itemize}
+
+\section*{Code, Database and Reproducibility}
+\begin{itemize}
+\item \sloppy\textbf{Code:} \codeurl. The \code{README.md} explains how to install, run each experiment and
+regenerate every number in this report from the logged results.
+\item \sloppy\textbf{Database:} \dataurl. Both benchmarks are provided (benchmark~2 in \code{dataset/bench2/}). The benchmark~1 data (16 products, 30 reviews with hand labels, and the
+10 questions with gold answers) is provided as files and as a DuckDB database plus a JSON collection
+for MongoDB; it can also be rebuilt with \code{python -m polystore.init\_polystore}.
+\item \sloppy\textbf{Results:} \code{results/eval.json}, \code{results/final\_eval.json}, \code{results/centralized\_eval.json} and
+\code{results/bench2\_eval.json} contain every run with
+its full trace (NL sub-queries, native SQL/MQL, rows, tokens, time); \code{results/*\_stats.json} contain
+the aggregated numbers used in the tables.
+\end{itemize}
+
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{1pt}
+\bibitem{sadalage} P.~J. Sadalage and M.~Fowler. \emph{NoSQL Distilled: A Brief Guide to the Emerging
+World of Polyglot Persistence}. Addison-Wesley, 2012.
+\bibitem{redgate} Redgate. \emph{The State of the Database Landscape}. Survey report, 2024.
+\bibitem{bigdawg} J.~Duggan, A.~J. Elmore, M.~Stonebraker, M.~Balazinska, B.~Howe, J.~Kepner,
+S.~Madden, D.~Maier, T.~Mattson, and S.~Zdonik. The BigDAWG polystore system. \emph{SIGMOD Record},
+44(2):11--16, 2015.
+\bibitem{spider} T.~Yu, R.~Zhang, K.~Yang, M.~Yasunaga, D.~Wang, Z.~Li, J.~Ma, I.~Li, Q.~Yao, S.~Roman,
+Z.~Zhang, and D.~Radev. Spider: A large-scale human-labeled dataset for complex and cross-domain
+semantic parsing and text-to-SQL task. In \emph{EMNLP}, 2018.
+\bibitem{bird} J.~Li, B.~Hui, G.~Qu, et~al. Can LLM already serve as a database interface? A big bench for
+large-scale database grounded text-to-SQLs. In \emph{NeurIPS Datasets and Benchmarks}, 2023.
+\bibitem{dinsql} M.~Pourreza and D.~Rafiei. DIN-SQL: Decomposed in-context learning of text-to-SQL with
+self-correction. In \emph{NeurIPS}, 2023.
+\bibitem{sm3} S.~Sivasubramaniam, C.~Osei-Akoto, Y.~Zhang, K.~Rothenbach, and N.~Rajaraman.
+SM3-Text-to-Query: Synthetic multi-model medical text-to-query benchmark. In \emph{NeurIPS Datasets and
+Benchmarks}, 2024.
+\bibitem{dailsql} D.~Gao, H.~Wang, Y.~Li, X.~Sun, Y.~Qian, B.~Ding, and J.~Zhou. Text-to-SQL empowered by
+large language models: A benchmark evaluation. \emph{PVLDB}, 17(5):1132--1145, 2024.
+\bibitem{lcmongo} LangChain and MongoDB. \emph{langchain-mongodb}: MongoDB integrations for LangChain,
+including the Text-to-MQL agent toolkit. \url{https://github.com/langchain-ai/langchain-mongodb}.
+\bibitem{react} S.~Yao, J.~Zhao, D.~Yu, N.~Du, I.~Shafran, K.~Narasimhan, and Y.~Cao. ReAct: Synergizing
+reasoning and acting in language models. In \emph{ICLR}, 2023.
+\bibitem{wiederhold} G.~Wiederhold. Mediators in the architecture of future information systems.
+\emph{IEEE Computer}, 25(3):38--49, 1992.
+\bibitem{cloudmdsql} B.~Kolev, P.~Valduriez, C.~Bondiombouy, R.~Jim\'enez-Peris, R.~Pau, and J.~Pereira.
+CloudMdsQL: Querying heterogeneous cloud data stores with a common language. \emph{Distributed and
+Parallel Databases}, 34(4):463--503, 2016.
+\bibitem{haas} L.~M. Haas, D.~Kossmann, E.~L. Wimmers, and J.~Yang. Optimizing queries across diverse data
+sources. In \emph{VLDB}, 1997.
+\bibitem{break} T.~Wolfson, M.~Geva, A.~Gupta, M.~Gardner, Y.~Goldberg, D.~Deutch, and J.~Berant. Break it
+down: A question understanding benchmark. \emph{TACL}, 8:183--198, 2020.
+\bibitem{leasttomost} D.~Zhou, N.~Sch\"arli, L.~Hou, J.~Wei, N.~Scales, X.~Wang, D.~Schuurmans, C.~Cui,
+O.~Bousquet, Q.~Le, and E.~Chi. Least-to-most prompting enables complex reasoning in large language
+models. In \emph{ICLR}, 2023.
+\bibitem{lotus} L.~Patel, S.~Jha, P.~Asawa, M.~Pan, C.~Guestrin, and M.~Zaharia. Semantic operators: A
+declarative model for rich, AI-based data processing. arXiv:2407.11418, 2024.
+\bibitem{palimpzest} C.~Liu, M.~Russo, M.~Cafarella, L.~Cao, P.~B. Chen, Z.~Chen, M.~Franklin, T.~Kraska,
+S.~Madden, R.~Shahout, and G.~Vitagliano. Palimpzest: Optimizing AI-powered analytics with declarative
+query processing. In \emph{CIDR}, 2025.
+\bibitem{tag} A.~Biswal, L.~Patel, S.~Jha, A.~Kamsetty, S.~Liu, J.~E. Gonzalez, C.~Guestrin, and
+M.~Zaharia. Text2SQL is not enough: Unifying AI and databases with TAG. In \emph{CIDR}, 2025.
+\end{thebibliography}
+
+\end{document}

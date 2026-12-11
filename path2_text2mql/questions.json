@@ -1,0 +1,6 @@
+[
+  {"question": "Which products are blue?", "expected": ["Headphones", "Speaker"]},
+  {"question": "List the names of products that have the tag 'wireless'.", "expected": ["Headphones", "Speaker"]},
+  {"question": "What is the battery life in hours of the Headphones?", "expected": ["30"]},
+  {"question": "How many products are there of each color?", "expected": ["blue", "2", "black", "1"]}
+]

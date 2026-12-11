@@ -1,0 +1,10 @@
+{
+  "question": "Same as benchmark, but the plan starts from Redis instead of SQLite.",
+  "steps": [
+    {"id": "s1", "source": "ratings", "filter": {"field": "average_stars", "op": ">=", "value": 4}},
+    {"id": "s2", "source": "reviews", "filter": {"field": "sentiment", "op": "=", "value": "positive"}, "depends_on": "s1"},
+    {"id": "s3", "source": "products", "filter": {"field": "color", "op": "=", "value": "blue"}, "depends_on": "s2"}
+  ],
+  "merge": {"on": "product_id", "strategy": "intersect"},
+  "output": ["product_id", "name", "color", "average_stars"]
+}

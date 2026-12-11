@@ -1,0 +1,148 @@
+[
+  {
+    "question": "Which products have at least one positive review?",
+    "schema_links": "[reviews.product_id,reviews.sentiment,'positive']",
+    "class": "EASY",
+    "generated_sql": "SELECT DISTINCT product_id FROM reviews WHERE sentiment = 'positive'",
+    "final_sql": "SELECT DISTINCT product_id FROM reviews WHERE sentiment = 'positive'",
+    "result": [
+      [
+        "A"
+      ],
+      [
+        "C"
+      ]
+    ],
+    "error": null,
+    "gold_sql": "SELECT DISTINCT product_id FROM reviews WHERE sentiment = 'positive'",
+    "gold_result": [
+      [
+        "A"
+      ],
+      [
+        "C"
+      ]
+    ],
+    "match": true,
+    "llm_calls": 4,
+    "tokens": 8124,
+    "seconds": 7.1
+  },
+  {
+    "question": "Which products have an average rating of at least 4.5?",
+    "schema_links": "[ratings.product_id, ratings.average_stars, 4.5]",
+    "class": "EASY",
+    "generated_sql": "SELECT product_id FROM ratings WHERE average_stars >= 4.5",
+    "final_sql": "SELECT product_id FROM ratings WHERE average_stars >= 4.5",
+    "result": [
+      [
+        "A"
+      ],
+      [
+        "C"
+      ]
+    ],
+    "error": null,
+    "gold_sql": "SELECT product_id FROM ratings WHERE average_stars >= 4.5",
+    "gold_result": [
+      [
+        "A"
+      ],
+      [
+        "C"
+      ]
+    ],
+    "match": true,
+    "llm_calls": 4,
+    "tokens": 8135,
+    "seconds": 15.8
+  },
+  {
+    "question": "How many reviews does each product have?",
+    "schema_links": "[reviews.review_id,reviews.product_id]",
+    "class": "EASY",
+    "generated_sql": "SELECT product_id, COUNT(review_id) AS num_reviews FROM reviews GROUP BY product_id",
+    "final_sql": "SELECT product_id, COUNT(review_id) AS num_reviews FROM reviews GROUP BY product_id",
+    "result": [
+      [
+        "A",
+        2
+      ],
+      [
+        "B",
+        1
+      ],
+      [
+        "C",
+        1
+      ]
+    ],
+    "error": null,
+    "gold_sql": "SELECT product_id, count(*) FROM reviews GROUP BY product_id",
+    "gold_result": [
+      [
+        "A",
+        2
+      ],
+      [
+        "B",
+        1
+      ],
+      [
+        "C",
+        1
+      ]
+    ],
+    "match": true,
+    "llm_calls": 4,
+    "tokens": 8098,
+    "seconds": 18.0
+  },
+  {
+    "question": "Which products have a positive review and an average rating above 4.6?",
+    "schema_links": "[reviews.product_id, reviews.sentiment, ratings.product_id, ratings.average_stars, reviews.product_id = ratings.product_id, positive, 4.6]",
+    "class": "NON-NESTED",
+    "generated_sql": "SELECT DISTINCT reviews.product_id FROM reviews JOIN ratings ON reviews.product_id = ratings.product_id WHERE reviews.sentiment = 'positive' AND ratings.average_stars > 4.6",
+    "final_sql": "SELECT DISTINCT reviews.product_id FROM reviews JOIN ratings ON reviews.product_id = ratings.product_id WHERE reviews.sentiment = 'positive' AND ratings.average_stars > 4.6",
+    "result": [
+      [
+        "C"
+      ]
+    ],
+    "error": null,
+    "gold_sql": "SELECT DISTINCT r.product_id FROM reviews AS r JOIN ratings AS t ON r.product_id = t.product_id WHERE r.sentiment = 'positive' AND t.average_stars > 4.6",
+    "gold_result": [
+      [
+        "C"
+      ]
+    ],
+    "match": true,
+    "llm_calls": 4,
+    "tokens": 8899,
+    "seconds": 16.6
+  },
+  {
+    "question": "Which products have no positive reviews?",
+    "schema_links": "[reviews.product_id,reviews.sentiment,'positive']",
+    "class": "NESTED",
+    "sub_questions": "",
+    "generated_sql": "SELECT product_id FROM reviews GROUP BY product_id HAVING SUM(CASE WHEN sentiment = 'positive' THEN 1 ELSE 0 END) = 0",
+    "final_sql": "SELECT DISTINCT product_id FROM ratings WHERE product_id NOT IN ( SELECT product_id FROM reviews WHERE sentiment = 'positive' )",
+    "result": [
+      [
+        "B"
+      ]
+    ],
+    "error": null,
+    "gold_sql": "SELECT product_id FROM ratings WHERE product_id NOT IN (SELECT product_id FROM reviews WHERE sentiment = 'positive')",
+    "gold_result": [
+      [
+        "B"
+      ]
+    ],
+    "match": true,
+    "llm_calls": 4,
+    "tokens": 10189,
+    "seconds": 22.3
+  }
+]

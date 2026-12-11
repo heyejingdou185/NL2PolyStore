@@ -1,0 +1,10 @@
+{
+  "question": "Same as benchmark, but step s1 filters on a field that does not exist.",
+  "steps": [
+    {"id": "s1", "source": "products", "filter": {"field": "size", "op": "=", "value": "large"}},
+    {"id": "s2", "source": "reviews", "filter": {"field": "sentiment", "op": "=", "value": "positive"}, "depends_on": "s1"},
+    {"id": "s3", "source": "ratings", "filter": {"field": "average_stars", "op": ">=", "value": 4}, "depends_on": "s2"}
+  ],
+  "merge": {"on": "product_id", "strategy": "intersect"},
+  "output": ["product_id", "name", "color", "average_stars"]
+}

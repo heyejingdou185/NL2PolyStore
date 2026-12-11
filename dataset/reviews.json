@@ -1,0 +1,182 @@
+[
+  {
+    "review_id": "R1",
+    "product_id": "A",
+    "stars": 3,
+    "text": "Great sound, but the battery dies after a few hours."
+  },
+  {
+    "review_id": "R2",
+    "product_id": "A",
+    "stars": 5,
+    "text": "Very comfortable to wear all day."
+  },
+  {
+    "review_id": "R3",
+    "product_id": "B",
+    "stars": 5,
+    "text": "The battery lasts the whole weekend."
+  },
+  {
+    "review_id": "R4",
+    "product_id": "C",
+    "stars": 2,
+    "text": "Keys feel cheap and rattle."
+  },
+  {
+    "review_id": "R5",
+    "product_id": "D",
+    "stars": 2,
+    "text": "Battery drains far too fast."
+  },
+  {
+    "review_id": "R6",
+    "product_id": "E",
+    "stars": 1,
+    "text": "The battery died within a week."
+  },
+  {
+    "review_id": "R7",
+    "product_id": "E",
+    "stars": 4,
+    "text": "Tiny and light, I forget they are in my ears."
+  },
+  {
+    "review_id": "R8",
+    "product_id": "F",
+    "stars": 2,
+    "text": "Charging it every night is annoying; it never makes it to the evening."
+  },
+  {
+    "review_id": "R9",
+    "product_id": "F",
+    "stars": 5,
+    "text": "Screen is sharp and the strap feels solid."
+  },
+  {
+    "review_id": "R10",
+    "product_id": "G",
+    "stars": 1,
+    "text": "Arrived with a cracked corner, the packaging was useless."
+  },
+  {
+    "review_id": "R11",
+    "product_id": "G",
+    "stars": 5,
+    "text": "Fast, and the screen is gorgeous."
+  },
+  {
+    "review_id": "R12",
+    "product_id": "H",
+    "stars": 1,
+    "text": "Cheap plastic, it snapped after two weeks."
+  },
+  {
+    "review_id": "R13",
+    "product_id": "I",
+    "stars": 5,
+    "text": "Charges my phone twice; no complaints about the battery at all."
+  },
+  {
+    "review_id": "R14",
+    "product_id": "I",
+    "stars": 3,
+    "text": "Heavier than I expected."
+  },
+  {
+    "review_id": "R15",
+    "product_id": "J",
+    "stars": 2,
+    "text": "Picture is grainy in low light."
+  },
+  {
+    "review_id": "R16",
+    "product_id": "J",
+    "stars": 2,
+    "text": "Shipping took three weeks."
+  },
+  {
+    "review_id": "R17",
+    "product_id": "K",
+    "stars": 5,
+    "text": "Deep bass and crystal clear dialogue."
+  },
+  {
+    "review_id": "R18",
+    "product_id": "K",
+    "stars": 2,
+    "text": "The sound is muddy unless you turn it way up."
+  },
+  {
+    "review_id": "R19",
+    "product_id": "L",
+    "stars": 5,
+    "text": "Battery life is fantastic, a full week per charge."
+  },
+  {
+    "review_id": "R20",
+    "product_id": "L",
+    "stars": 1,
+    "text": "The band gave me a rash after a day."
+  },
+  {
+    "review_id": "R21",
+    "product_id": "M",
+    "stars": 5,
+    "text": "Sturdy aluminium, does not wobble."
+  },
+  {
+    "review_id": "R22",
+    "product_id": "N",
+    "stars": 2,
+    "text": "Ear cups get hot and press on my glasses."
+  },
+  {
+    "review_id": "R23",
+    "product_id": "N",
+    "stars": 5,
+    "text": "Mic is clear and the sound is immersive."
+  },
+  {
+    "review_id": "R24",
+    "product_id": "O",
+    "stars": 2,
+    "text": "Battery barely lasts a day of reading."
+  },
+  {
+    "review_id": "R25",
+    "product_id": "O",
+    "stars": 5,
+    "text": "The screen is easy on the eyes."
+  },
+  {
+    "review_id": "R26",
+    "product_id": "P",
+    "stars": 1,
+    "text": "Stopped working after a month, the cable frayed."
+  },
+  {
+    "review_id": "R27",
+    "product_id": "D",
+    "stars": 5,
+    "text": "Clicks are crisp and it fits my hand well."
+  },
+  {
+    "review_id": "R28",
+    "product_id": "B",
+    "stars": 3,
+    "text": "Sounds tinny at high volume."
+  },
+  {
+    "review_id": "R29",
+    "product_id": "C",
+    "stars": 5,
+    "text": "Typing feels great and the build is solid."
+  },
+  {
+    "review_id": "R30",
+    "product_id": "P",
+    "stars": 2,
+    "text": "Package arrived late and the box was crushed."
+  }
+]

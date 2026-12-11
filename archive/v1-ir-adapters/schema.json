@@ -1,0 +1,37 @@
+{
+  "join_key": "product_id",
+  "sources": {
+    "products": {
+      "engine": "sqlite",
+      "description": "Product catalog. One row per product.",
+      "fields": {
+        "product_id": {"type": "string", "ops": []},
+        "name": {"type": "string", "ops": ["="]},
+        "color": {"type": "string", "ops": ["=", "!="], "values": ["blue", "black"]}
+      }
+    },
+    "reviews": {
+      "engine": "mongodb",
+      "description": "Customer reviews. Many documents per product.",
+      "fields": {
+        "review_id": {"type": "string", "ops": []},
+        "product_id": {"type": "string", "ops": []},
+        "text": {"type": "string", "ops": []},
+        "sentiment": {
+          "type": "string",
+          "ops": ["=", "!="],
+          "values": ["positive", "neutral", "negative"],
+          "description": "Preset label. A match means the product has at least one such review."
+        }
+      }
+    },
+    "ratings": {
+      "engine": "redis",
+      "description": "Average star rating. One value per product, stored in a sorted set.",
+      "fields": {
+        "product_id": {"type": "string", "ops": []},
+        "average_stars": {"type": "number", "ops": ["=", ">", ">=", "<", "<="], "description": "Average rating, 0 to 5."}
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "question": "Find blue products with at least one positive review and an average rating of at least 4 stars.",
+  "steps": [
+    {"id": "s1", "source": "products", "filter": {"field": "color", "op": "=", "value": "blue"}},
+    {"id": "s2", "source": "reviews", "filter": {"field": "sentiment", "op": "=", "value": "positive"}, "depends_on": "s1"},
+    {"id": "s3", "source": "ratings", "filter": {"field": "average_stars", "op": ">=", "value": 4}, "depends_on": "s2"}
+  ],
+  "merge": {"on": "product_id", "strategy": "intersect"},
+  "output": ["product_id", "name", "color", "average_stars"]
+}

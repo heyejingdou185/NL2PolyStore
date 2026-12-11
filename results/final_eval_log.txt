@@ -1,0 +1,129 @@
+
+== Q1: Which blue products under $100 have a review that complains about battery life?
+   gold [('A', 'R1'), ('D', 'R5')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16612 tok 16.8s
+   A-sem      run 2: OK  P=1.0 R=1.0 16561 tok 14.5s
+   B-sem      run 1: OK  P=1.0 R=1.0 16276 tok 10.9s
+   B-sem      run 2: OK  P=1.0 R=1.0 16218 tok 9.6s
+   one-shot   run 1: BAD P=0.0 R=0.0 221 tok 1.0s
+   one-shot   run 2: BAD P=0.0 R=0.0 221 tok 0.8s
+   in-context run 1: OK  P=1.0 R=1.0 1592 tok 0.8s
+   in-context run 2: OK  P=1.0 R=1.0 1592 tok 0.8s
+
+== Q2: Which products that cost more than $100 have a 5-star review?
+   gold [('B', 'R3'), ('F', 'R9'), ('G', 'R11'), ('K', 'R17'), ('O', 'R25')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16695 tok 15.5s
+   A-sem      run 2: OK  P=1.0 R=1.0 16666 tok 17.3s
+   B-sem      run 1: OK  P=1.0 R=1.0 16235 tok 13.6s
+   B-sem      run 2: OK  P=1.0 R=1.0 16240 tok 10.9s
+   one-shot   run 1: OK  P=1.0 R=1.0 199 tok 0.7s
+   one-shot   run 2: OK  P=1.0 R=1.0 199 tok 0.8s
+   in-context run 1: BAD P=1.0 R=0.6 1599 tok 0.8s
+   in-context run 2: BAD P=1.0 R=0.8 1606 tok 0.6s
+
+== Q3: Which black products have a review that praises the sound?
+   gold [('K', 'R17')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16352 tok 14.7s
+   A-sem      run 2: OK  P=1.0 R=1.0 16398 tok 14.0s
+   B-sem      run 1: OK  P=1.0 R=1.0 16172 tok 10.4s
+   B-sem      run 2: OK  P=1.0 R=1.0 16203 tok 10.0s
+   one-shot   run 1: BAD P=0.0 R=0.0 206 tok 0.9s
+   one-shot   run 2: BAD P=0.0 R=0.0 208 tok 0.8s
+   in-context run 1: OK  P=1.0 R=1.0 1581 tok 0.6s
+   in-context run 2: OK  P=1.0 R=1.0 1581 tok 0.7s
+
+== Q4: Which products under $50 have a review with 2 stars or fewer?
+   gold [('D', 'R5'), ('E', 'R6'), ('H', 'R12'), ('L', 'R20'), ('P', 'R26'), ('P', 'R30')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16652 tok 16.0s
+   A-sem      run 2: OK  P=1.0 R=1.0 16770 tok 15.3s
+   B-sem      run 1: OK  P=1.0 R=1.0 16261 tok 11.1s
+   B-sem      run 2: OK  P=1.0 R=1.0 16278 tok 10.6s
+   one-shot   run 1: OK  P=1.0 R=1.0 203 tok 0.8s
+   one-shot   run 2: OK  P=1.0 R=1.0 203 tok 1.4s
+   in-context run 1: BAD P=1.0 R=0.833 1613 tok 0.6s
+   in-context run 2: BAD P=1.0 R=0.833 1613 tok 0.6s
+
+== Q5: Which red products have a review that complains about comfort?
+   gold [('L', 'R20'), ('N', 'R22')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16345 tok 14.1s
+   A-sem      run 2: OK  P=1.0 R=1.0 16305 tok 16.0s
+   B-sem      run 1: OK  P=1.0 R=1.0 16203 tok 10.7s
+   B-sem      run 2: OK  P=1.0 R=1.0 16212 tok 10.6s
+   one-shot   run 1: BAD P=0.0 R=0.0 206 tok 0.9s
+   one-shot   run 2: BAD P=0.0 R=0.0 206 tok 0.8s
+   in-context run 1: BAD P=1.0 R=0.5 1581 tok 0.6s
+   in-context run 2: BAD P=1.0 R=0.5 1581 tok 0.6s
+
+== Q6: Which products over $100 have a review that complains about battery life?
+   gold [('F', 'R8'), ('O', 'R24')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16459 tok 14.0s
+   A-sem      run 2: OK  P=1.0 R=1.0 16694 tok 15.1s
+   B-sem      run 1: OK  P=1.0 R=1.0 16202 tok 10.1s
+   B-sem      run 2: OK  P=1.0 R=1.0 16198 tok 10.3s
+   one-shot   run 1: BAD P=0.0 R=0.0 214 tok 0.7s
+   one-shot   run 2: BAD P=0.0 R=0.0 214 tok 0.9s
+   in-context run 1: OK  P=1.0 R=1.0 1591 tok 0.6s
+   in-context run 2: OK  P=1.0 R=1.0 1591 tok 1.6s
+
+== Q7: Which products priced between $30 and $100 have a review that praises the battery life?
+   gold [('I', 'R13'), ('L', 'R19')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16421 tok 13.6s
+   A-sem      run 2: OK  P=1.0 R=1.0 16368 tok 14.5s
+   B-sem      run 1: OK  P=1.0 R=1.0 16229 tok 10.8s
+   B-sem      run 2: OK  P=1.0 R=1.0 16228 tok 9.3s
+   one-shot   run 1: BAD P=1.0 R=0.5 221 tok 0.7s
+   one-shot   run 2: BAD P=1.0 R=0.5 221 tok 0.8s
+   in-context run 1: BAD P=1.0 R=0.5 1588 tok 0.7s
+   in-context run 2: BAD P=1.0 R=0.5 1588 tok 0.8s
+
+== Q8: Which white or silver products have a review that reports a shipping or delivery problem?
+   gold [('G', 'R10'), ('J', 'R16')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16394 tok 15.3s
+   A-sem      run 2: OK  P=1.0 R=1.0 16425 tok 13.9s
+   B-sem      run 1: OK  P=1.0 R=1.0 16186 tok 9.2s
+   B-sem      run 2: OK  P=1.0 R=1.0 16217 tok 10.1s
+   one-shot   run 1: BAD P=1.0 R=0.5 259 tok 0.9s
+   one-shot   run 2: BAD P=1.0 R=0.5 259 tok 1.1s
+   in-context run 1: BAD P=0.667 R=1.0 1600 tok 0.6s
+   in-context run 2: BAD P=0.667 R=1.0 1600 tok 0.6s
+
+== Q9: Which products under $60 have a review that complains about build quality or durability?
+   gold [('C', 'R4'), ('H', 'R12'), ('P', 'R26')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16444 tok 14.7s
+   A-sem      run 2: OK  P=1.0 R=1.0 16403 tok 16.7s
+   B-sem      run 1: OK  P=1.0 R=1.0 16372 tok 10.8s
+   B-sem      run 2: BAD P=0.6 R=1.0 16222 tok 9.8s
+   one-shot   run 1: BAD P=0.0 R=0.0 246 tok 1.0s
+   one-shot   run 2: BAD P=0.0 R=0.0 246 tok 1.1s
+   in-context run 1: OK  P=1.0 R=1.0 1608 tok 0.7s
+   in-context run 2: OK  P=1.0 R=1.0 1608 tok 0.6s
+
+== Q10: Which blue products have a review with at least 3 stars that talks about the sound?
+   gold [('A', 'R1'), ('B', 'R28')]
+   A-sem      run 1: OK  P=1.0 R=1.0 16368 tok 13.9s
+   A-sem      run 2: OK  P=1.0 R=1.0 16407 tok 13.2s
+   B-sem      run 1: OK  P=1.0 R=1.0 16396 tok 10.8s
+   B-sem      run 2: OK  P=1.0 R=1.0 16203 tok 9.1s
+   one-shot   run 1: OK  P=1.0 R=1.0 223 tok 0.8s
+   one-shot   run 2: OK  P=1.0 R=1.0 223 tok 0.8s
+   in-context run 1: BAD P=0.667 R=1.0 1602 tok 0.6s
+   in-context run 2: BAD P=0.5 R=1.0 1609 tok 0.7s
+
+model gpt-4.1, repeats 2
+method          all    text   stars  tokens   sec     P     R
+A-sem         20/20   16/16     4/4   16487  15.0   1.0   1.0
+B-sem         19/20   15/16     4/4   16238  10.4  0.98   1.0
+one-shot       6/20    2/16     4/4     220   0.9   0.5   0.4
+in-context     8/20    8/16     0/4    1596   0.7  0.93  0.85
+
+per question:
+Q1   sem  A-sem:oo  B-sem:oo  one-shot:xx  in-context:oo
+Q2   str  A-sem:oo  B-sem:oo  one-shot:oo  in-context:xx
+Q3   sem  A-sem:oo  B-sem:oo  one-shot:xx  in-context:oo
+Q4   str  A-sem:oo  B-sem:oo  one-shot:oo  in-context:xx
+Q5   sem  A-sem:oo  B-sem:oo  one-shot:xx  in-context:xx
+Q6   sem  A-sem:oo  B-sem:oo  one-shot:xx  in-context:oo
+Q7   sem  A-sem:oo  B-sem:oo  one-shot:xx  in-context:xx
+Q8   sem  A-sem:oo  B-sem:oo  one-shot:xx  in-context:xx
+Q9   sem  A-sem:oo  B-sem:ox  one-shot:xx  in-context:oo
+Q10  sem  A-sem:oo  B-sem:oo  one-shot:oo  in-context:xx

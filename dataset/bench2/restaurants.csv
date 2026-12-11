@@ -1,0 +1,17 @@
+restaurant_id,name,cuisine,neighborhood,price
+A,Luigi's Trattoria,italian,downtown,28.0
+B,Sakura Sushi,japanese,downtown,45.0
+C,Taco Loco,mexican,uptown,15.0
+D,Golden Dragon,chinese,uptown,22.0
+E,Le Petit Bistro,french,downtown,65.0
+F,Curry House,indian,midtown,20.0
+G,Burger Barn,american,midtown,14.0
+H,Pho Saigon,vietnamese,uptown,13.0
+I,Olive Grove,greek,midtown,30.0
+J,Seoul BBQ,korean,downtown,38.0
+K,Pasta Fresca,italian,uptown,24.0
+L,The Steakhouse,american,downtown,80.0
+M,Green Bowl,vegetarian,midtown,18.0
+N,Ramen Ichiban,japanese,midtown,16.0
+O,Casa Paella,spanish,downtown,42.0
+P,Bangkok Garden,thai,uptown,19.0

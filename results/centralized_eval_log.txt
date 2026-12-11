@@ -1,0 +1,74 @@
+
+== Q1: Which blue products under $100 have a review that complains about battery life?
+   gold [('A', 'R1'), ('D', 'R5')]
+   run 1: BAD P=0.0 R=0.0 9045 tok 5.1s
+   SQL: SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.color = 'blue' AND T1.price < 100 AND T2.text LIKE '%battery life%'
+   run 2: BAD P=0.0 R=0.0 9020 tok 5.3s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'blue' AND products.price < 100 AND reviews.text LIKE '%battery life%'
+
+== Q2: Which products that cost more than $100 have a 5-star review?
+   gold [('B', 'R3'), ('F', 'R9'), ('G', 'R11'), ('K', 'R17'), ('O', 'R25')]
+   run 1: OK  P=1.0 R=1.0 9004 tok 4.2s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price > 100 AND reviews.stars = 5
+   run 2: OK  P=1.0 R=1.0 9011 tok 5.2s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price > 100 AND reviews.stars = 5
+
+== Q3: Which black products have a review that praises the sound?
+   gold [('K', 'R17')]
+   run 1: BAD P=0.0 R=0.0 8997 tok 5.1s
+   SQL: SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.color = 'black' AND T2.text LIKE '%sound%'
+   run 2: BAD P=0.0 R=0.0 9025 tok 5.4s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'black' AND reviews.text LIKE '%sound%'
+
+== Q4: Which products under $50 have a review with 2 stars or fewer?
+   gold [('D', 'R5'), ('E', 'R6'), ('H', 'R12'), ('L', 'R20'), ('P', 'R26'), ('P', 'R30')]
+   run 1: OK  P=1.0 R=1.0 8969 tok 5.0s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price < 50 AND reviews.stars <= 2
+   run 2: OK  P=1.0 R=1.0 8953 tok 4.7s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price < 50 AND reviews.stars <= 2
+
+== Q5: Which red products have a review that complains about comfort?
+   gold [('L', 'R20'), ('N', 'R22')]
+   run 1: BAD P=0.0 R=0.0 8949 tok 4.8s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'red' AND reviews.text LIKE '%comfort%'
+   run 2: BAD P=0.0 R=0.0 8944 tok 4.7s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'red' AND reviews.text LIKE '%comfort%'
+
+== Q6: Which products over $100 have a review that complains about battery life?
+   gold [('F', 'R8'), ('O', 'R24')]
+   run 1: BAD P=0.0 R=0.0 8992 tok 4.2s
+   SQL: SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.price > 100 AND T2.text LIKE '%battery life%'
+   run 2: BAD P=0.0 R=0.0 8952 tok 4.8s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price > 100 AND reviews.text LIKE '%battery life%'
+
+== Q7: Which products priced between $30 and $100 have a review that praises the battery life?
+   gold [('I', 'R13'), ('L', 'R19')]
+   run 1: BAD P=0.0 R=0.0 9169 tok 5.0s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price >= 30 AND products.price <= 100 AND reviews.text LIKE '%battery life%'
+   run 2: BAD P=0.0 R=0.0 9149 tok 6.7s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price BETWEEN 30 AND 100 AND reviews.text LIKE '%battery life%'
+
+== Q8: Which white or silver products have a review that reports a shipping or delivery problem?
+   gold [('G', 'R10'), ('J', 'R16')]
+   run 1: BAD P=0.0 R=0.0 9133 tok 5.3s
+   SQL: SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE (T1.color = 'white' OR T1.color = 'silver') AND (T2.text LIKE '%shipping%' OR T2.text LIKE '%delivery%')
+   run 2: BAD P=0.0 R=0.0 9337 tok 5.8s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE (products.color = 'white' OR products.color = 'silver') AND ( (reviews.text LIKE '%shipping%' OR reviews.text LIKE '%delivery%') AND reviews.text LIKE '%problem%' )
+
+== Q9: Which products under $60 have a review that complains about build quality or durability?
+   gold [('C', 'R4'), ('H', 'R12'), ('P', 'R26')]
+   run 1: BAD P=0.0 R=0.0 9130 tok 5.3s
+   SQL: SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.price < 60 AND (T2.text LIKE '%build quality%' OR T2.text LIKE '%durability%')
+   run 2: BAD P=0.0 R=0.0 9085 tok 5.0s
+   SQL: SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.price < 60 AND (T2.text LIKE '%build quality%' OR T2.text LIKE '%durability%')
+
+== Q10: Which blue products have a review with at least 3 stars that talks about the sound?
+   gold [('A', 'R1'), ('B', 'R28')]
+   run 1: BAD P=1.0 R=0.5 9025 tok 5.0s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'blue' AND reviews.stars >= 3 AND reviews.text LIKE '%sound%'
+   run 2: BAD P=1.0 R=0.5 9025 tok 5.0s
+   SQL: SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'blue' AND reviews.stars >= 3 AND reviews.text LIKE '%sound%'
+
+centralized (DIN-SQL only): all 4/20  text 0/16  stars 4/4  9046 tok  4.0 calls  5.1s  P=0.3 R=0.25
+text-question SQL using LIKE: 16 of 16
+per question: {'Q1': 'xx', 'Q2': 'oo', 'Q3': 'xx', 'Q4': 'oo', 'Q5': 'xx', 'Q6': 'xx', 'Q7': 'xx', 'Q8': 'xx', 'Q9': 'xx', 'Q10': 'xx'}

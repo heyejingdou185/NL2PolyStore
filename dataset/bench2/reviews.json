@@ -1,0 +1,194 @@
+[
+  {
+    "review_id": "R1",
+    "restaurant_id": "A",
+    "stars": 5,
+    "text": "The lasagna was rich and delicious, best Italian food in town."
+  },
+  {
+    "review_id": "R2",
+    "restaurant_id": "A",
+    "stars": 3,
+    "text": "Good pasta, but we waited almost an hour for a table."
+  },
+  {
+    "review_id": "R3",
+    "restaurant_id": "B",
+    "stars": 5,
+    "text": "Fresh fish and beautifully made rolls. Worth every penny."
+  },
+  {
+    "review_id": "R4",
+    "restaurant_id": "B",
+    "stars": 2,
+    "text": "Tiny portions for the price, I left hungry."
+  },
+  {
+    "review_id": "R5",
+    "restaurant_id": "C",
+    "stars": 4,
+    "text": "Cheap and tasty tacos, the salsa is great."
+  },
+  {
+    "review_id": "R6",
+    "restaurant_id": "C",
+    "stars": 2,
+    "text": "The place was dirty and the tables were sticky."
+  },
+  {
+    "review_id": "R7",
+    "restaurant_id": "D",
+    "stars": 1,
+    "text": "Our waiter was rude and ignored us most of the night."
+  },
+  {
+    "review_id": "R8",
+    "restaurant_id": "D",
+    "stars": 4,
+    "text": "Huge portions of dumplings, easily enough for two."
+  },
+  {
+    "review_id": "R9",
+    "restaurant_id": "E",
+    "stars": 5,
+    "text": "Excellent service, the staff made our anniversary special."
+  },
+  {
+    "review_id": "R10",
+    "restaurant_id": "E",
+    "stars": 2,
+    "text": "Way too expensive for what you get."
+  },
+  {
+    "review_id": "R11",
+    "restaurant_id": "F",
+    "stars": 5,
+    "text": "Amazing butter chicken and very friendly staff."
+  },
+  {
+    "review_id": "R12",
+    "restaurant_id": "F",
+    "stars": 3,
+    "text": "Food was fine, but it is so loud you cannot hear each other."
+  },
+  {
+    "review_id": "R13",
+    "restaurant_id": "G",
+    "stars": 4,
+    "text": "Juicy burgers and quick service."
+  },
+  {
+    "review_id": "R14",
+    "restaurant_id": "G",
+    "stars": 2,
+    "text": "Fries were cold and the burger was overcooked."
+  },
+  {
+    "review_id": "R15",
+    "restaurant_id": "H",
+    "stars": 5,
+    "text": "A big bowl of pho for very little money."
+  },
+  {
+    "review_id": "R16",
+    "restaurant_id": "H",
+    "stars": 3,
+    "text": "Took forever to get our food even though it was half empty."
+  },
+  {
+    "review_id": "R17",
+    "restaurant_id": "I",
+    "stars": 4,
+    "text": "Lovely patio and a relaxed atmosphere."
+  },
+  {
+    "review_id": "R18",
+    "restaurant_id": "I",
+    "stars": 2,
+    "text": "The lamb was dry and bland."
+  },
+  {
+    "review_id": "R19",
+    "restaurant_id": "J",
+    "stars": 5,
+    "text": "Great meat quality and the staff grill it for you."
+  },
+  {
+    "review_id": "R20",
+    "restaurant_id": "J",
+    "stars": 2,
+    "text": "Very noisy and smoky, my clothes smelled for days."
+  },
+  {
+    "review_id": "R21",
+    "restaurant_id": "K",
+    "stars": 1,
+    "text": "Found a hair in my pasta and the bathroom was filthy."
+  },
+  {
+    "review_id": "R22",
+    "restaurant_id": "K",
+    "stars": 4,
+    "text": "Homemade pasta at a fair price."
+  },
+  {
+    "review_id": "R23",
+    "restaurant_id": "L",
+    "stars": 5,
+    "text": "Perfectly cooked steak, the best I have had."
+  },
+  {
+    "review_id": "R24",
+    "restaurant_id": "L",
+    "stars": 2,
+    "text": "We waited 40 minutes between courses and the server never apologized."
+  },
+  {
+    "review_id": "R25",
+    "restaurant_id": "M",
+    "stars": 4,
+    "text": "Fresh, healthy bowls and lots of vegan options."
+  },
+  {
+    "review_id": "R26",
+    "restaurant_id": "M",
+    "stars": 3,
+    "text": "Portions are small, I needed a snack afterwards."
+  },
+  {
+    "review_id": "R27",
+    "restaurant_id": "N",
+    "stars": 5,
+    "text": "Rich broth and perfectly chewy noodles."
+  },
+  {
+    "review_id": "R28",
+    "restaurant_id": "N",
+    "stars": 2,
+    "text": "Long line out the door, we stood outside for 45 minutes."
+  },
+  {
+    "review_id": "R29",
+    "restaurant_id": "O",
+    "stars": 4,
+    "text": "Authentic paella and a warm, cozy room."
+  },
+  {
+    "review_id": "R30",
+    "restaurant_id": "O",
+    "stars": 1,
+    "text": "The waiter got our order wrong twice and was annoyed when we asked."
+  },
+  {
+    "review_id": "R31",
+    "restaurant_id": "P",
+    "stars": 5,
+    "text": "Spicy green curry exactly like in Thailand."
+  },
+  {
+    "review_id": "R32",
+    "restaurant_id": "P",
+    "stars": 2,
+    "text": "The kitchen did not look clean and I got sick afterwards."
+  }
+]

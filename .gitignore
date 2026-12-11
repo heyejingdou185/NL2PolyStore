@@ -1,0 +1,23 @@
+.env
+.venv/
+data/
+__pycache__/
+.DS_Store
+
+# not part of the code submission (presentations, notes, personal files)
+*.pptx
+*.mov
+*.HEIC
+*.docx
+note.pdf
+AIRL-updated6.pdf
+HAO_WU_CP683_Project_Summary.pdf
+presentation_brief.md
+presentation_script.md
+CP683-Demo.md
+CP683_Project_Summary.tex
+report/bench2_label_check.md
+# LaTeX build by-products
+report/*.aux
+report/*.log
+report/*.out

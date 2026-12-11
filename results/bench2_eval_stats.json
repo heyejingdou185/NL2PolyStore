@@ -1,0 +1,152 @@
+{
+  "hand-A": {
+    "correct": [
+      10,
+      20
+    ],
+    "semantic": [
+      6,
+      16
+    ],
+    "structured": [
+      4,
+      4
+    ],
+    "tokens": 11897,
+    "seconds": 10.7,
+    "precision": 0.7,
+    "recall": 0.57,
+    "per_question": {
+      "Q1": "xx",
+      "Q2": "oo",
+      "Q3": "xx",
+      "Q4": "oo",
+      "Q5": "oo",
+      "Q6": "oo",
+      "Q7": "oo",
+      "Q8": "xx",
+      "Q9": "xx",
+      "Q10": "xx"
+    }
+  },
+  "A-sem": {
+    "correct": [
+      16,
+      20
+    ],
+    "semantic": [
+      12,
+      16
+    ],
+    "structured": [
+      4,
+      4
+    ],
+    "tokens": 16814,
+    "seconds": 15.2,
+    "precision": 0.97,
+    "recall": 0.97,
+    "per_question": {
+      "Q1": "oo",
+      "Q2": "oo",
+      "Q3": "xx",
+      "Q4": "oo",
+      "Q5": "oo",
+      "Q6": "oo",
+      "Q7": "oo",
+      "Q8": "oo",
+      "Q9": "oo",
+      "Q10": "xx"
+    }
+  },
+  "B-sem": {
+    "correct": [
+      16,
+      20
+    ],
+    "semantic": [
+      12,
+      16
+    ],
+    "structured": [
+      4,
+      4
+    ],
+    "tokens": 16570,
+    "seconds": 9.6,
+    "precision": 0.97,
+    "recall": 0.97,
+    "per_question": {
+      "Q1": "oo",
+      "Q2": "oo",
+      "Q3": "xx",
+      "Q4": "oo",
+      "Q5": "oo",
+      "Q6": "oo",
+      "Q7": "oo",
+      "Q8": "oo",
+      "Q9": "oo",
+      "Q10": "xx"
+    }
+  },
+  "one-shot": {
+    "correct": [
+      8,
+      20
+    ],
+    "semantic": [
+      4,
+      16
+    ],
+    "structured": [
+      4,
+      4
+    ],
+    "tokens": 246,
+    "seconds": 1.1,
+    "precision": 0.47,
+    "recall": 0.5,
+    "per_question": {
+      "Q1": "xx",
+      "Q2": "oo",
+      "Q3": "xx",
+      "Q4": "oo",
+      "Q5": "xx",
+      "Q6": "oo",
+      "Q7": "oo",
+      "Q8": "xx",
+      "Q9": "xx",
+      "Q10": "xx"
+    }
+  },
+  "centralized": {
+    "correct": [
+      4,
+      20
+    ],
+    "semantic": [
+      0,
+      16
+    ],
+    "structured": [
+      4,
+      4
+    ],
+    "tokens": 9184,
+    "seconds": 5.5,
+    "precision": 0.45,
+    "recall": 0.3,
+    "per_question": {
+      "Q1": "xx",
+      "Q2": "oo",
+      "Q3": "xx",
+      "Q4": "oo",
+      "Q5": "xx",
+      "Q6": "xx",
+      "Q7": "xx",
+      "Q8": "xx",
+      "Q9": "xx",
+      "Q10": "xx"
+    }
+  }
+}

@@ -1,0 +1,192 @@
+[
+  {
+    "id": "Q1",
+    "question": "Which downtown restaurants have a review that complains about slow service or a long wait?",
+    "semantic": true,
+    "restaurant_condition": "are in the downtown neighborhood",
+    "review_condition": "complain about slow service or a long wait",
+    "gold": [
+      [
+        "A",
+        "R2"
+      ],
+      [
+        "L",
+        "R24"
+      ]
+    ]
+  },
+  {
+    "id": "Q2",
+    "question": "Which restaurants with an average price under $20 have a 5-star review?",
+    "semantic": false,
+    "restaurant_condition": "have a price less than 20",
+    "review_condition": "have 5 stars",
+    "gold": [
+      [
+        "H",
+        "R15"
+      ],
+      [
+        "N",
+        "R27"
+      ],
+      [
+        "P",
+        "R31"
+      ]
+    ]
+  },
+  {
+    "id": "Q3",
+    "question": "Which Italian restaurants have a review that praises the food?",
+    "semantic": true,
+    "restaurant_condition": "serve italian cuisine",
+    "review_condition": "praise the food",
+    "gold": [
+      [
+        "A",
+        "R1"
+      ],
+      [
+        "A",
+        "R2"
+      ],
+      [
+        "K",
+        "R22"
+      ]
+    ]
+  },
+  {
+    "id": "Q4",
+    "question": "Which uptown restaurants have a review with 2 stars or fewer?",
+    "semantic": false,
+    "restaurant_condition": "are in the uptown neighborhood",
+    "review_condition": "have 2 stars or fewer",
+    "gold": [
+      [
+        "C",
+        "R6"
+      ],
+      [
+        "D",
+        "R7"
+      ],
+      [
+        "K",
+        "R21"
+      ],
+      [
+        "P",
+        "R32"
+      ]
+    ]
+  },
+  {
+    "id": "Q5",
+    "question": "Which restaurants with an average price over $35 have a review that complains about the price or value?",
+    "semantic": true,
+    "restaurant_condition": "have a price greater than 35",
+    "review_condition": "complain about the price or poor value for money",
+    "gold": [
+      [
+        "B",
+        "R4"
+      ],
+      [
+        "E",
+        "R10"
+      ]
+    ]
+  },
+  {
+    "id": "Q6",
+    "question": "Which restaurants with an average price under $25 have a review that complains about cleanliness?",
+    "semantic": true,
+    "restaurant_condition": "have a price less than 25",
+    "review_condition": "complain about cleanliness or hygiene",
+    "gold": [
+      [
+        "C",
+        "R6"
+      ],
+      [
+        "K",
+        "R21"
+      ],
+      [
+        "P",
+        "R32"
+      ]
+    ]
+  },
+  {
+    "id": "Q7",
+    "question": "Which midtown restaurants have a review that complains about noise?",
+    "semantic": true,
+    "restaurant_condition": "are in the midtown neighborhood",
+    "review_condition": "complain about noise",
+    "gold": [
+      [
+        "F",
+        "R12"
+      ]
+    ]
+  },
+  {
+    "id": "Q8",
+    "question": "Which downtown or uptown restaurants have a review that complains about rude or bad service?",
+    "semantic": true,
+    "restaurant_condition": "are in the downtown or uptown neighborhood",
+    "review_condition": "complain about rude or bad service from the staff",
+    "gold": [
+      [
+        "D",
+        "R7"
+      ],
+      [
+        "L",
+        "R24"
+      ],
+      [
+        "O",
+        "R30"
+      ]
+    ]
+  },
+  {
+    "id": "Q9",
+    "question": "Which Japanese restaurants have a review that complains about small portions?",
+    "semantic": true,
+    "restaurant_condition": "serve japanese cuisine",
+    "review_condition": "complain about small portions",
+    "gold": [
+      [
+        "B",
+        "R4"
+      ]
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "Which restaurants with an average price under $30 have a review with at least 4 stars that praises the value for money?",
+    "semantic": true,
+    "restaurant_condition": "have a price less than 30",
+    "review_condition": "have at least 4 stars and praise the value for money",
+    "gold": [
+      [
+        "C",
+        "R5"
+      ],
+      [
+        "H",
+        "R15"
+      ],
+      [
+        "K",
+        "R22"
+      ]
+    ]
+  }
+]

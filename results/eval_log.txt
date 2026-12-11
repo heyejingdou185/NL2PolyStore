@@ -1,0 +1,191 @@
+
+== Q1: Which blue products under $100 have a review that complains about battery life?
+   gold [('A', 'R1'), ('D', 'R5')]
+   hand-A  run 1: OK  P=1.0 R=1.0 14350 tok 9.4s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: OK  P=1.0 R=1.0 14314 tok 10.6s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: OK  P=1.0 R=1.0 14138 tok 5.5s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: OK  P=1.0 R=1.0 14045 tok 7.5s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: BAD P=0.0 R=0.0 13918 tok 8.9s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: BAD P=0.0 R=0.0 13927 tok 11.0s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=0.0 R=0.0 24273 tok 12.7s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=0.0 R=0.0 24296 tok 13.0s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: BAD P=0.0 R=0.0 13918 tok 8.3s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: BAD P=0.0 R=0.0 13924 tok 8.1s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: OK  P=1.0 R=1.0 14637 tok 10.3s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: BAD P=0.0 R=0.0 13892 tok 9.3s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: BAD P=1.0 R=0.5 14385 tok 6.0s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: OK  P=1.0 R=1.0 14267 tok 6.3s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q2: Which products that cost more than $100 have a 5-star review?
+   gold [('B', 'R3'), ('F', 'R9'), ('G', 'R11'), ('K', 'R17'), ('O', 'R25')]
+   hand-A  run 1: OK  P=1.0 R=1.0 14798 tok 10.9s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: OK  P=1.0 R=1.0 14770 tok 11.6s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: OK  P=1.0 R=1.0 14244 tok 6.1s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: OK  P=1.0 R=1.0 14249 tok 5.7s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: OK  P=1.0 R=1.0 14045 tok 8.6s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: OK  P=1.0 R=1.0 14036 tok 11.2s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: OK  P=1.0 R=1.0 24189 tok 13.8s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: OK  P=1.0 R=1.0 24224 tok 16.0s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: OK  P=1.0 R=1.0 14011 tok 8.9s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: OK  P=1.0 R=1.0 14021 tok 9.7s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: OK  P=1.0 R=1.0 14676 tok 12.6s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: OK  P=1.0 R=1.0 14677 tok 10.2s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: OK  P=1.0 R=1.0 14268 tok 5.6s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: OK  P=1.0 R=1.0 14262 tok 5.3s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q3: Which black products have a review that praises the sound?
+   gold [('K', 'R17')]
+   hand-A  run 1: BAD P=0.0 R=0.0 5505 tok 4.9s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: BAD P=0.0 R=0.0 5546 tok 4.6s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: BAD P=0.0 R=0.0 13582 tok 5.3s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: BAD P=0.0 R=0.0 13580 tok 4.9s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: BAD P=0.0 R=0.0 13887 tok 8.2s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: BAD P=0.0 R=0.0 13897 tok 8.9s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=0.0 R=0.0 24180 tok 12.5s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=0.0 R=0.0 24174 tok 11.7s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: BAD P=0.0 R=0.0 13946 tok 9.7s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: BAD P=0.0 R=0.0 13938 tok 8.5s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: BAD P=0.0 R=0.0 14077 tok 8.6s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: BAD P=0.0 R=0.0 14079 tok 8.3s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: BAD P=0.0 R=0.0 13893 tok 5.0s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: BAD P=0.0 R=0.0 13890 tok 5.3s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q4: Which products under $50 have a review with 2 stars or fewer?
+   gold [('D', 'R5'), ('E', 'R6'), ('H', 'R12'), ('L', 'R20'), ('P', 'R26'), ('P', 'R30')]
+   hand-A  run 1: OK  P=1.0 R=1.0 14945 tok 10.2s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: OK  P=1.0 R=1.0 14953 tok 11.2s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: OK  P=1.0 R=1.0 14530 tok 5.8s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: OK  P=1.0 R=1.0 14528 tok 6.0s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: OK  P=1.0 R=1.0 14402 tok 9.4s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: OK  P=1.0 R=1.0 14374 tok 10.4s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: OK  P=1.0 R=1.0 24183 tok 11.8s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: OK  P=1.0 R=1.0 24196 tok 11.9s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: OK  P=1.0 R=1.0 14385 tok 8.9s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: OK  P=1.0 R=1.0 14385 tok 9.0s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: OK  P=1.0 R=1.0 15031 tok 10.7s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: OK  P=1.0 R=1.0 14966 tok 10.2s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: OK  P=1.0 R=1.0 14521 tok 6.3s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: OK  P=1.0 R=1.0 14545 tok 8.2s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q5: Which red products have a review that complains about comfort?
+   gold [('L', 'R20'), ('N', 'R22')]
+   hand-A  run 1: BAD P=0.0 R=0.0 5698 tok 5.1s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: BAD P=0.0 R=0.0 5763 tok 5.4s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: BAD P=0.0 R=0.0 13837 tok 5.8s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: BAD P=0.0 R=0.0 13690 tok 4.6s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: BAD P=0.0 R=0.0 13962 tok 7.9s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: BAD P=0.0 R=0.0 13866 tok 9.0s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=0.0 R=0.0 24218 tok 11.9s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=0.0 R=0.0 24228 tok 12.6s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: BAD P=0.0 R=0.0 13821 tok 8.3s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: BAD P=0.0 R=0.0 13825 tok 8.3s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: BAD P=0.0 R=0.0 13711 tok 8.9s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: BAD P=0.0 R=0.0 13614 tok 8.0s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: BAD P=0.0 R=0.0 13619 tok 4.6s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: BAD P=0.0 R=0.0 13552 tok 4.5s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q6: Which products over $100 have a review that complains about battery life?
+   gold [('F', 'R8'), ('O', 'R24')]
+   hand-A  run 1: BAD P=0.5 R=0.5 14244 tok 8.5s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: BAD P=0.5 R=0.5 14231 tok 10.1s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: BAD P=0.5 R=0.5 14074 tok 5.9s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: BAD P=0.5 R=0.5 14066 tok 5.6s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: BAD P=0.5 R=0.5 13941 tok 8.4s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: BAD P=0.5 R=0.5 13959 tok 8.5s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=0.0 R=0.0 24160 tok 12.1s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=0.0 R=0.0 24186 tok 11.4s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: BAD P=0.0 R=0.0 13936 tok 68.5s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: BAD P=0.0 R=0.0 13865 tok 8.4s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: BAD P=0.5 R=0.5 14410 tok 9.6s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: BAD P=0.5 R=0.5 14498 tok 9.6s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: BAD P=0.0 R=0.0 23739 tok 11.3s  Compute(Combine(Leaf[duckdb], Leaf[mongodb]))
+   llm-3   run 2: BAD P=0.0 R=0.0 23784 tok 11.3s  Compute(Combine(Leaf[duckdb], Leaf[mongodb]))
+
+== Q7: Which products priced between $30 and $100 have a review that praises the battery life?
+   gold [('I', 'R13'), ('L', 'R19')]
+   hand-A  run 1: OK  P=1.0 R=1.0 14047 tok 8.5s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: BAD P=0.5 R=1.0 14306 tok 10.1s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: BAD P=1.0 R=0.5 13905 tok 5.4s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: BAD P=0.5 R=0.5 14006 tok 5.6s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: BAD P=0.5 R=1.0 14353 tok 9.5s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: BAD P=0.5 R=1.0 14269 tok 8.7s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=0.0 R=0.0 24227 tok 10.7s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=0.0 R=0.0 24231 tok 11.3s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: BAD P=1.0 R=0.5 14134 tok 8.7s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: BAD P=1.0 R=0.5 14055 tok 8.8s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: BAD P=1.0 R=0.5 14233 tok 10.2s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: BAD P=0.5 R=0.5 14315 tok 9.5s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: BAD P=1.0 R=0.5 13997 tok 5.9s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: BAD P=1.0 R=0.5 13981 tok 6.2s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q8: Which white or silver products have a review that reports a shipping or delivery problem?
+   gold [('G', 'R10'), ('J', 'R16')]
+   hand-A  run 1: OK  P=1.0 R=1.0 14139 tok 9.4s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: OK  P=1.0 R=1.0 14147 tok 9.0s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: OK  P=1.0 R=1.0 13950 tok 4.9s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: OK  P=1.0 R=1.0 13968 tok 5.0s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: BAD P=1.0 R=0.5 14306 tok 8.7s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: BAD P=1.0 R=0.5 14286 tok 9.3s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=0.0 R=0.0 24258 tok 12.0s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=0.0 R=0.0 24259 tok 11.9s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: BAD P=1.0 R=0.5 14328 tok 11.3s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: BAD P=1.0 R=0.5 14326 tok 9.3s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: BAD P=0.0 R=0.0 5672 tok 5.2s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: BAD P=0.0 R=0.0 5668 tok 4.8s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: BAD P=0.0 R=0.0 13808 tok 4.7s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: BAD P=0.0 R=0.0 13732 tok 5.3s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q9: Which products under $60 have a review that complains about build quality or durability?
+   gold [('C', 'R4'), ('H', 'R12'), ('P', 'R26')]
+   hand-A  run 1: BAD P=0.0 R=0.0 14986 tok 11.3s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: BAD P=0.0 R=0.0 15188 tok 11.4s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: BAD P=0.0 R=0.0 14897 tok 7.7s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: BAD P=0.0 R=0.0 15076 tok 7.5s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: BAD P=0.0 R=0.0 14200 tok 8.7s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: BAD P=0.0 R=0.0 14207 tok 8.5s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=0.0 R=0.0 24278 tok 11.7s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=0.0 R=0.0 24264 tok 11.4s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: BAD P=0.0 R=0.0 14099 tok 9.2s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: BAD P=0.0 R=0.0 14085 tok 8.6s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: BAD P=0.0 R=0.0 5533 tok 4.4s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: BAD P=0.0 R=0.0 5654 tok 4.9s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: BAD P=0.0 R=0.0 13636 tok 4.5s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: BAD P=0.0 R=0.0 13648 tok 4.6s  Combine(Leaf[duckdb], Leaf[mongodb])
+
+== Q10: Which blue products have a review with at least 3 stars that talks about the sound?
+   gold [('A', 'R1'), ('B', 'R28')]
+   hand-A  run 1: OK  P=1.0 R=1.0 14007 tok 8.8s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-A  run 2: OK  P=1.0 R=1.0 13984 tok 10.1s  Combine(Leaf[mongodb], Binding[mongodb->duckdb])
+   hand-B  run 1: OK  P=1.0 R=1.0 13811 tok 4.4s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-B  run 2: OK  P=1.0 R=1.0 13807 tok 4.5s  Combine(Leaf[mongodb], Leaf[duckdb])
+   hand-C  run 1: OK  P=1.0 R=1.0 14132 tok 8.3s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-C  run 2: OK  P=1.0 R=1.0 14127 tok 9.6s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   hand-D  run 1: BAD P=1.0 R=0.5 24289 tok 11.5s  Compute(Leaf[duckdb], Leaf[mongodb])
+   hand-D  run 2: BAD P=1.0 R=0.5 24284 tok 11.0s  Compute(Leaf[duckdb], Leaf[mongodb])
+   llm-1   run 1: OK  P=1.0 R=1.0 14128 tok 9.4s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-1   run 2: OK  P=1.0 R=1.0 14115 tok 9.0s  Combine(Leaf[duckdb], Binding[duckdb->mongodb])
+   llm-2   run 1: OK  P=1.0 R=1.0 14040 tok 8.9s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-2   run 2: OK  P=1.0 R=1.0 14002 tok 8.1s  Combine(Binding[mongodb->duckdb], Leaf[mongodb])
+   llm-3   run 1: OK  P=1.0 R=1.0 13828 tok 4.9s  Combine(Leaf[duckdb], Leaf[mongodb])
+   llm-3   run 2: OK  P=1.0 R=1.0 13828 tok 4.6s  Combine(Leaf[duckdb], Leaf[mongodb])
+model gpt-4.1, repeats 2
+
+tree                         acc   tokens  calls    sec errors
+hand-A                  11/20       12696    8.2    9.1      0
+hand-B                  10/20       14099    9.0    5.7      0
+hand-C                   6/20       14105    9.0    9.1      0
+hand-D                   4/20       24230   13.0   12.1      0
+llm (all candidates)    20/60       13864    8.9    8.9      0
+
+per question (each mark = one run; o correct, x wrong, - invalid plan)
+q    kind    hand-A   hand-B   hand-C   hand-D    llm-1    llm-2    llm-3
+Q1   sem         oo       oo       xx       xx       xx       ox       xo
+Q2   str         oo       oo       oo       oo       oo       oo       oo
+Q3   sem         xx       xx       xx       xx       xx       xx       xx
+Q4   str         oo       oo       oo       oo       oo       oo       oo
+Q5   sem         xx       xx       xx       xx       xx       xx       xx
+Q6   sem         xx       xx       xx       xx       xx       xx       xx
+Q7   sem         ox       xx       xx       xx       xx       xx       xx
+Q8   sem         oo       oo       xx       xx       xx       xx       xx
+Q9   sem         xx       xx       xx       xx       xx       xx       xx
+Q10  sem         oo       oo       oo       xx       oo       oo       oo

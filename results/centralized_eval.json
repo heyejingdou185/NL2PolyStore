@@ -1,0 +1,536 @@
+{
+  "model": "gpt-4.1",
+  "repeats": 2,
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "Which blue products under $100 have a review that complains about battery life?",
+      "semantic": true,
+      "gold": [
+        [
+          "A",
+          "R1"
+        ],
+        [
+          "D",
+          "R5"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.color = 'blue' AND T1.price < 100 AND T2.text LIKE '%battery life%'",
+          "llm_calls": 4,
+          "tokens": 9045,
+          "seconds": 5.1
+        },
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'blue' AND products.price < 100 AND reviews.text LIKE '%battery life%'",
+          "llm_calls": 4,
+          "tokens": 9020,
+          "seconds": 5.3
+        }
+      ]
+    },
+    {
+      "id": "Q2",
+      "question": "Which products that cost more than $100 have a 5-star review?",
+      "semantic": false,
+      "gold": [
+        [
+          "B",
+          "R3"
+        ],
+        [
+          "F",
+          "R9"
+        ],
+        [
+          "G",
+          "R11"
+        ],
+        [
+          "K",
+          "R17"
+        ],
+        [
+          "O",
+          "R25"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [
+            [
+              "B",
+              "R3"
+            ],
+            [
+              "F",
+              "R9"
+            ],
+            [
+              "G",
+              "R11"
+            ],
+            [
+              "K",
+              "R17"
+            ],
+            [
+              "O",
+              "R25"
+            ]
+          ],
+          "correct": true,
+          "precision": 1.0,
+          "recall": 1.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price > 100 AND reviews.stars = 5",
+          "llm_calls": 4,
+          "tokens": 9004,
+          "seconds": 4.2
+        },
+        {
+          "answer": [
+            [
+              "B",
+              "R3"
+            ],
+            [
+              "F",
+              "R9"
+            ],
+            [
+              "G",
+              "R11"
+            ],
+            [
+              "K",
+              "R17"
+            ],
+            [
+              "O",
+              "R25"
+            ]
+          ],
+          "correct": true,
+          "precision": 1.0,
+          "recall": 1.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price > 100 AND reviews.stars = 5",
+          "llm_calls": 4,
+          "tokens": 9011,
+          "seconds": 5.2
+        }
+      ]
+    },
+    {
+      "id": "Q3",
+      "question": "Which black products have a review that praises the sound?",
+      "semantic": true,
+      "gold": [
+        [
+          "K",
+          "R17"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [
+            [
+              "K",
+              "R18"
+            ]
+          ],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.color = 'black' AND T2.text LIKE '%sound%'",
+          "llm_calls": 4,
+          "tokens": 8997,
+          "seconds": 5.1
+        },
+        {
+          "answer": [
+            [
+              "K",
+              "R18"
+            ]
+          ],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'black' AND reviews.text LIKE '%sound%'",
+          "llm_calls": 4,
+          "tokens": 9025,
+          "seconds": 5.4
+        }
+      ]
+    },
+    {
+      "id": "Q4",
+      "question": "Which products under $50 have a review with 2 stars or fewer?",
+      "semantic": false,
+      "gold": [
+        [
+          "D",
+          "R5"
+        ],
+        [
+          "E",
+          "R6"
+        ],
+        [
+          "H",
+          "R12"
+        ],
+        [
+          "L",
+          "R20"
+        ],
+        [
+          "P",
+          "R26"
+        ],
+        [
+          "P",
+          "R30"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [
+            [
+              "D",
+              "R5"
+            ],
+            [
+              "E",
+              "R6"
+            ],
+            [
+              "H",
+              "R12"
+            ],
+            [
+              "L",
+              "R20"
+            ],
+            [
+              "P",
+              "R26"
+            ],
+            [
+              "P",
+              "R30"
+            ]
+          ],
+          "correct": true,
+          "precision": 1.0,
+          "recall": 1.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price < 50 AND reviews.stars <= 2",
+          "llm_calls": 4,
+          "tokens": 8969,
+          "seconds": 5.0
+        },
+        {
+          "answer": [
+            [
+              "D",
+              "R5"
+            ],
+            [
+              "E",
+              "R6"
+            ],
+            [
+              "H",
+              "R12"
+            ],
+            [
+              "L",
+              "R20"
+            ],
+            [
+              "P",
+              "R26"
+            ],
+            [
+              "P",
+              "R30"
+            ]
+          ],
+          "correct": true,
+          "precision": 1.0,
+          "recall": 1.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price < 50 AND reviews.stars <= 2",
+          "llm_calls": 4,
+          "tokens": 8953,
+          "seconds": 4.7
+        }
+      ]
+    },
+    {
+      "id": "Q5",
+      "question": "Which red products have a review that complains about comfort?",
+      "semantic": true,
+      "gold": [
+        [
+          "L",
+          "R20"
+        ],
+        [
+          "N",
+          "R22"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'red' AND reviews.text LIKE '%comfort%'",
+          "llm_calls": 4,
+          "tokens": 8949,
+          "seconds": 4.8
+        },
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'red' AND reviews.text LIKE '%comfort%'",
+          "llm_calls": 4,
+          "tokens": 8944,
+          "seconds": 4.7
+        }
+      ]
+    },
+    {
+      "id": "Q6",
+      "question": "Which products over $100 have a review that complains about battery life?",
+      "semantic": true,
+      "gold": [
+        [
+          "F",
+          "R8"
+        ],
+        [
+          "O",
+          "R24"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.price > 100 AND T2.text LIKE '%battery life%'",
+          "llm_calls": 4,
+          "tokens": 8992,
+          "seconds": 4.2
+        },
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price > 100 AND reviews.text LIKE '%battery life%'",
+          "llm_calls": 4,
+          "tokens": 8952,
+          "seconds": 4.8
+        }
+      ]
+    },
+    {
+      "id": "Q7",
+      "question": "Which products priced between $30 and $100 have a review that praises the battery life?",
+      "semantic": true,
+      "gold": [
+        [
+          "I",
+          "R13"
+        ],
+        [
+          "L",
+          "R19"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price >= 30 AND products.price <= 100 AND reviews.text LIKE '%battery life%'",
+          "llm_calls": 4,
+          "tokens": 9169,
+          "seconds": 5.0
+        },
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.price BETWEEN 30 AND 100 AND reviews.text LIKE '%battery life%'",
+          "llm_calls": 4,
+          "tokens": 9149,
+          "seconds": 6.7
+        }
+      ]
+    },
+    {
+      "id": "Q8",
+      "question": "Which white or silver products have a review that reports a shipping or delivery problem?",
+      "semantic": true,
+      "gold": [
+        [
+          "G",
+          "R10"
+        ],
+        [
+          "J",
+          "R16"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE (T1.color = 'white' OR T1.color = 'silver') AND (T2.text LIKE '%shipping%' OR T2.text LIKE '%delivery%')",
+          "llm_calls": 4,
+          "tokens": 9133,
+          "seconds": 5.3
+        },
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE (products.color = 'white' OR products.color = 'silver') AND ( (reviews.text LIKE '%shipping%' OR reviews.text LIKE '%delivery%') AND reviews.text LIKE '%problem%' )",
+          "llm_calls": 4,
+          "tokens": 9337,
+          "seconds": 5.8
+        }
+      ]
+    },
+    {
+      "id": "Q9",
+      "question": "Which products under $60 have a review that complains about build quality or durability?",
+      "semantic": true,
+      "gold": [
+        [
+          "C",
+          "R4"
+        ],
+        [
+          "H",
+          "R12"
+        ],
+        [
+          "P",
+          "R26"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.price < 60 AND (T2.text LIKE '%build quality%' OR T2.text LIKE '%durability%')",
+          "llm_calls": 4,
+          "tokens": 9130,
+          "seconds": 5.3
+        },
+        {
+          "answer": [],
+          "correct": false,
+          "precision": 0.0,
+          "recall": 0.0,
+          "error": null,
+          "sql": "SELECT T1.product_id, T2.review_id FROM products AS T1 JOIN reviews AS T2 ON T1.product_id = T2.product_id WHERE T1.price < 60 AND (T2.text LIKE '%build quality%' OR T2.text LIKE '%durability%')",
+          "llm_calls": 4,
+          "tokens": 9085,
+          "seconds": 5.0
+        }
+      ]
+    },
+    {
+      "id": "Q10",
+      "question": "Which blue products have a review with at least 3 stars that talks about the sound?",
+      "semantic": true,
+      "gold": [
+        [
+          "A",
+          "R1"
+        ],
+        [
+          "B",
+          "R28"
+        ]
+      ],
+      "runs": [
+        {
+          "answer": [
+            [
+              "A",
+              "R1"
+            ]
+          ],
+          "correct": false,
+          "precision": 1.0,
+          "recall": 0.5,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'blue' AND reviews.stars >= 3 AND reviews.text LIKE '%sound%'",
+          "llm_calls": 4,
+          "tokens": 9025,
+          "seconds": 5.0
+        },
+        {
+          "answer": [
+            [
+              "A",
+              "R1"
+            ]
+          ],
+          "correct": false,
+          "precision": 1.0,
+          "recall": 0.5,
+          "error": null,
+          "sql": "SELECT products.product_id, reviews.review_id FROM products JOIN reviews ON products.product_id = reviews.product_id WHERE products.color = 'blue' AND reviews.stars >= 3 AND reviews.text LIKE '%sound%'",
+          "llm_calls": 4,
+          "tokens": 9025,
+          "seconds": 5.0
+        }
+      ]
+    }
+  ]
+}

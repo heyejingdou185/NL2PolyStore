@@ -1,0 +1,200 @@
+[
+  {
+    "id": "Q1",
+    "question": "Which blue products under $100 have a review that complains about battery life?",
+    "semantic": true,
+    "product_condition": "are blue and cost less than 100",
+    "review_condition": "complain about battery life",
+    "gold": [
+      [
+        "A",
+        "R1"
+      ],
+      [
+        "D",
+        "R5"
+      ]
+    ]
+  },
+  {
+    "id": "Q2",
+    "question": "Which products that cost more than $100 have a 5-star review?",
+    "semantic": false,
+    "product_condition": "cost more than 100",
+    "review_condition": "have 5 stars",
+    "gold": [
+      [
+        "B",
+        "R3"
+      ],
+      [
+        "F",
+        "R9"
+      ],
+      [
+        "G",
+        "R11"
+      ],
+      [
+        "K",
+        "R17"
+      ],
+      [
+        "O",
+        "R25"
+      ]
+    ]
+  },
+  {
+    "id": "Q3",
+    "question": "Which black products have a review that praises the sound?",
+    "semantic": true,
+    "product_condition": "are black",
+    "review_condition": "praise the sound quality",
+    "gold": [
+      [
+        "K",
+        "R17"
+      ]
+    ]
+  },
+  {
+    "id": "Q4",
+    "question": "Which products under $50 have a review with 2 stars or fewer?",
+    "semantic": false,
+    "product_condition": "cost less than 50",
+    "review_condition": "have 2 stars or fewer",
+    "gold": [
+      [
+        "D",
+        "R5"
+      ],
+      [
+        "E",
+        "R6"
+      ],
+      [
+        "H",
+        "R12"
+      ],
+      [
+        "L",
+        "R20"
+      ],
+      [
+        "P",
+        "R26"
+      ],
+      [
+        "P",
+        "R30"
+      ]
+    ]
+  },
+  {
+    "id": "Q5",
+    "question": "Which red products have a review that complains about comfort?",
+    "semantic": true,
+    "product_condition": "are red",
+    "review_condition": "complain that the product is uncomfortable to wear",
+    "gold": [
+      [
+        "L",
+        "R20"
+      ],
+      [
+        "N",
+        "R22"
+      ]
+    ]
+  },
+  {
+    "id": "Q6",
+    "question": "Which products over $100 have a review that complains about battery life?",
+    "semantic": true,
+    "product_condition": "cost more than 100",
+    "review_condition": "complain about battery life",
+    "gold": [
+      [
+        "F",
+        "R8"
+      ],
+      [
+        "O",
+        "R24"
+      ]
+    ]
+  },
+  {
+    "id": "Q7",
+    "question": "Which products priced between $30 and $100 have a review that praises the battery life?",
+    "semantic": true,
+    "product_condition": "cost between 30 and 100",
+    "review_condition": "praise the battery life",
+    "gold": [
+      [
+        "I",
+        "R13"
+      ],
+      [
+        "L",
+        "R19"
+      ]
+    ]
+  },
+  {
+    "id": "Q8",
+    "question": "Which white or silver products have a review that reports a shipping or delivery problem?",
+    "semantic": true,
+    "product_condition": "are white or silver",
+    "review_condition": "report a shipping or delivery problem",
+    "gold": [
+      [
+        "G",
+        "R10"
+      ],
+      [
+        "J",
+        "R16"
+      ]
+    ]
+  },
+  {
+    "id": "Q9",
+    "question": "Which products under $60 have a review that complains about build quality or durability?",
+    "semantic": true,
+    "product_condition": "cost less than 60",
+    "review_condition": "complain about build quality or durability",
+    "gold": [
+      [
+        "C",
+        "R4"
+      ],
+      [
+        "H",
+        "R12"
+      ],
+      [
+        "P",
+        "R26"
+      ]
+    ]
+  },
+  {
+    "id": "Q10",
+    "question": "Which blue products have a review with at least 3 stars that talks about the sound?",
+    "semantic": true,
+    "product_condition": "are blue",
+    "review_condition": "have at least 3 stars and talk about the sound",
+    "gold": [
+      [
+        "A",
+        "R1"
+      ],
+      [
+        "B",
+        "R28"
+      ]
+    ]
+  }
+]

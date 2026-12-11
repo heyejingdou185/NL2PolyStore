@@ -1,0 +1,111 @@
+{
+  "R1": [
+    "food+"
+  ],
+  "R2": [
+    "food+",
+    "wait-"
+  ],
+  "R3": [
+    "food+",
+    "value+"
+  ],
+  "R4": [
+    "portion-",
+    "value-"
+  ],
+  "R5": [
+    "food+",
+    "value+"
+  ],
+  "R6": [
+    "clean-"
+  ],
+  "R7": [
+    "service-"
+  ],
+  "R8": [
+    "portion+"
+  ],
+  "R9": [
+    "service+"
+  ],
+  "R10": [
+    "value-"
+  ],
+  "R11": [
+    "food+",
+    "service+"
+  ],
+  "R12": [
+    "noise-"
+  ],
+  "R13": [
+    "food+",
+    "service+"
+  ],
+  "R14": [
+    "food-"
+  ],
+  "R15": [
+    "portion+",
+    "value+"
+  ],
+  "R16": [
+    "wait-"
+  ],
+  "R17": [
+    "ambience+"
+  ],
+  "R18": [
+    "food-"
+  ],
+  "R19": [
+    "food+",
+    "service+"
+  ],
+  "R20": [
+    "ambience-",
+    "noise-"
+  ],
+  "R21": [
+    "clean-",
+    "food-"
+  ],
+  "R22": [
+    "food+",
+    "value+"
+  ],
+  "R23": [
+    "food+"
+  ],
+  "R24": [
+    "service-",
+    "wait-"
+  ],
+  "R25": [
+    "food+"
+  ],
+  "R26": [
+    "portion-"
+  ],
+  "R27": [
+    "food+"
+  ],
+  "R28": [
+    "wait-"
+  ],
+  "R29": [
+    "ambience+",
+    "food+"
+  ],
+  "R30": [
+    "service-"
+  ],
+  "R31": [
+    "food+"
+  ],
+  "R32": [
+    "clean-"
+  ]
+}

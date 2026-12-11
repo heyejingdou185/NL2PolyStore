@@ -1,0 +1,492 @@
+{
+  "model": "gpt-4.1",
+  "repeats": 2,
+  "n_questions": 10,
+  "n_semantic": 8,
+  "trees": {
+    "hand-A": {
+      "correct": [
+        11,
+        20
+      ],
+      "semantic": [
+        7,
+        16
+      ],
+      "structured": [
+        4,
+        4
+      ],
+      "tokens": 12696,
+      "seconds": 9.1,
+      "llm_calls": 8.2,
+      "recall": 0.65,
+      "precision": 0.62
+    },
+    "hand-B": {
+      "correct": [
+        10,
+        20
+      ],
+      "semantic": [
+        6,
+        16
+      ],
+      "structured": [
+        4,
+        4
+      ],
+      "tokens": 14099,
+      "seconds": 5.7,
+      "llm_calls": 9,
+      "recall": 0.6,
+      "precision": 0.62
+    },
+    "hand-C": {
+      "correct": [
+        6,
+        20
+      ],
+      "semantic": [
+        2,
+        16
+      ],
+      "structured": [
+        4,
+        4
+      ],
+      "tokens": 14105,
+      "seconds": 9.1,
+      "llm_calls": 9,
+      "recall": 0.5,
+      "precision": 0.5
+    },
+    "hand-D": {
+      "correct": [
+        4,
+        20
+      ],
+      "semantic": [
+        0,
+        16
+      ],
+      "structured": [
+        4,
+        4
+      ],
+      "tokens": 24230,
+      "seconds": 12.1,
+      "llm_calls": 13,
+      "recall": 0.25,
+      "precision": 0.3
+    }
+  },
+  "per_question": [
+    {
+      "id": "Q1",
+      "semantic": true,
+      "question": "Which blue products under $100 have a review that complains about battery life?",
+      "cells": {
+        "hand-A": [
+          true,
+          true
+        ],
+        "hand-B": [
+          true,
+          true
+        ],
+        "hand-C": [
+          false,
+          false
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          false,
+          false
+        ],
+        "llm-2": [
+          true,
+          false
+        ],
+        "llm-3": [
+          false,
+          true
+        ]
+      },
+      "any_hand_correct": true,
+      "any_correct": true
+    },
+    {
+      "id": "Q2",
+      "semantic": false,
+      "question": "Which products that cost more than $100 have a 5-star review?",
+      "cells": {
+        "hand-A": [
+          true,
+          true
+        ],
+        "hand-B": [
+          true,
+          true
+        ],
+        "hand-C": [
+          true,
+          true
+        ],
+        "hand-D": [
+          true,
+          true
+        ],
+        "llm-1": [
+          true,
+          true
+        ],
+        "llm-2": [
+          true,
+          true
+        ],
+        "llm-3": [
+          true,
+          true
+        ]
+      },
+      "any_hand_correct": true,
+      "any_correct": true
+    },
+    {
+      "id": "Q3",
+      "semantic": true,
+      "question": "Which black products have a review that praises the sound?",
+      "cells": {
+        "hand-A": [
+          false,
+          false
+        ],
+        "hand-B": [
+          false,
+          false
+        ],
+        "hand-C": [
+          false,
+          false
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          false,
+          false
+        ],
+        "llm-2": [
+          false,
+          false
+        ],
+        "llm-3": [
+          false,
+          false
+        ]
+      },
+      "any_hand_correct": false,
+      "any_correct": false
+    },
+    {
+      "id": "Q4",
+      "semantic": false,
+      "question": "Which products under $50 have a review with 2 stars or fewer?",
+      "cells": {
+        "hand-A": [
+          true,
+          true
+        ],
+        "hand-B": [
+          true,
+          true
+        ],
+        "hand-C": [
+          true,
+          true
+        ],
+        "hand-D": [
+          true,
+          true
+        ],
+        "llm-1": [
+          true,
+          true
+        ],
+        "llm-2": [
+          true,
+          true
+        ],
+        "llm-3": [
+          true,
+          true
+        ]
+      },
+      "any_hand_correct": true,
+      "any_correct": true
+    },
+    {
+      "id": "Q5",
+      "semantic": true,
+      "question": "Which red products have a review that complains about comfort?",
+      "cells": {
+        "hand-A": [
+          false,
+          false
+        ],
+        "hand-B": [
+          false,
+          false
+        ],
+        "hand-C": [
+          false,
+          false
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          false,
+          false
+        ],
+        "llm-2": [
+          false,
+          false
+        ],
+        "llm-3": [
+          false,
+          false
+        ]
+      },
+      "any_hand_correct": false,
+      "any_correct": false
+    },
+    {
+      "id": "Q6",
+      "semantic": true,
+      "question": "Which products over $100 have a review that complains about battery life?",
+      "cells": {
+        "hand-A": [
+          false,
+          false
+        ],
+        "hand-B": [
+          false,
+          false
+        ],
+        "hand-C": [
+          false,
+          false
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          false,
+          false
+        ],
+        "llm-2": [
+          false,
+          false
+        ],
+        "llm-3": [
+          false,
+          false
+        ]
+      },
+      "any_hand_correct": false,
+      "any_correct": false
+    },
+    {
+      "id": "Q7",
+      "semantic": true,
+      "question": "Which products priced between $30 and $100 have a review that praises the battery life?",
+      "cells": {
+        "hand-A": [
+          true,
+          false
+        ],
+        "hand-B": [
+          false,
+          false
+        ],
+        "hand-C": [
+          false,
+          false
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          false,
+          false
+        ],
+        "llm-2": [
+          false,
+          false
+        ],
+        "llm-3": [
+          false,
+          false
+        ]
+      },
+      "any_hand_correct": false,
+      "any_correct": false
+    },
+    {
+      "id": "Q8",
+      "semantic": true,
+      "question": "Which white or silver products have a review that reports a shipping or delivery problem?",
+      "cells": {
+        "hand-A": [
+          true,
+          true
+        ],
+        "hand-B": [
+          true,
+          true
+        ],
+        "hand-C": [
+          false,
+          false
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          false,
+          false
+        ],
+        "llm-2": [
+          false,
+          false
+        ],
+        "llm-3": [
+          false,
+          false
+        ]
+      },
+      "any_hand_correct": true,
+      "any_correct": true
+    },
+    {
+      "id": "Q9",
+      "semantic": true,
+      "question": "Which products under $60 have a review that complains about build quality or durability?",
+      "cells": {
+        "hand-A": [
+          false,
+          false
+        ],
+        "hand-B": [
+          false,
+          false
+        ],
+        "hand-C": [
+          false,
+          false
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          false,
+          false
+        ],
+        "llm-2": [
+          false,
+          false
+        ],
+        "llm-3": [
+          false,
+          false
+        ]
+      },
+      "any_hand_correct": false,
+      "any_correct": false
+    },
+    {
+      "id": "Q10",
+      "semantic": true,
+      "question": "Which blue products have a review with at least 3 stars that talks about the sound?",
+      "cells": {
+        "hand-A": [
+          true,
+          true
+        ],
+        "hand-B": [
+          true,
+          true
+        ],
+        "hand-C": [
+          true,
+          true
+        ],
+        "hand-D": [
+          false,
+          false
+        ],
+        "llm-1": [
+          true,
+          true
+        ],
+        "llm-2": [
+          true,
+          true
+        ],
+        "llm-3": [
+          true,
+          true
+        ]
+      },
+      "any_hand_correct": true,
+      "any_correct": true
+    }
+  ],
+  "decomposer": {
+    "candidates": 30,
+    "invalid": 0,
+    "all_runs": [
+      20,
+      60
+    ],
+    "top1": [
+      6,
+      20
+    ],
+    "tokens_per_question": 1094,
+    "shapes": {
+      "Combine(Leaf[duckdb], Binding[duckdb->mongodb])": 10,
+      "Combine(Binding[mongodb->duckdb], Leaf[mongodb])": 10,
+      "Combine(Leaf[duckdb], Leaf[mongodb])": 9,
+      "Compute(Combine(Leaf[duckdb], Leaf[mongodb]))": 1
+    },
+    "uses_compute": 1,
+    "top1_questions_always_correct": 3
+  },
+  "oracle_hand": 5,
+  "oracle_any": 5,
+  "repeat_agreement": [
+    67,
+    70
+  ],
+  "questions_always_correct": {
+    "hand-A": 5,
+    "hand-B": 5,
+    "hand-C": 3,
+    "hand-D": 2
+  },
+  "total_runs": 140,
+  "total_tokens": 2145344,
+  "total_tokens_m": 2.1
+}

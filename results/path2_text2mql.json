@@ -1,0 +1,83 @@
+[
+  {
+    "question": "Which products are blue?",
+    "tool_steps": [
+      "mongodb_list_collections",
+      "mongodb_schema",
+      "mongodb_query_checker",
+      "mongodb_query"
+    ],
+    "mql": "db.products.aggregate([ { \"$match\": { \"color\": \"blue\" } }, { \"$project\": { \"_id\": 0, \"product_id\": 1, \"name\": 1 } }, { \"$limit\": 5 } ])",
+    "raw_result": "[\n  {\n    \"product_id\": \"A\",\n    \"name\": \"Headphones\"\n  },\n  {\n    \"product_id\": \"B\",\n    \"name\": \"Speaker\"\n  }\n]",
+    "answer": "The blue products are:\n- Headphones (product_id: A)\n- Speaker (product_id: B)",
+    "llm_calls": 5,
+    "tokens": 5436,
+    "expected": [
+      "Headphones",
+      "Speaker"
+    ],
+    "contains_expected": true,
+    "seconds": 6.6
+  },
+  {
+    "question": "List the names of products that have the tag 'wireless'.",
+    "tool_steps": [
+      "mongodb_list_collections",
+      "mongodb_schema",
+      "mongodb_query_checker",
+      "mongodb_query"
+    ],
+    "mql": "db.products.aggregate([ { \"$match\": { \"tags\": \"wireless\" } }, { \"$project\": { \"name\": 1, \"_id\": 0 } }, { \"$limit\": 5 } ])",
+    "raw_result": "[\n  {\n    \"name\": \"Headphones\"\n  },\n  {\n    \"name\": \"Speaker\"\n  }\n]",
+    "answer": "The products that have the tag 'wireless' are:\n- Headphones\n- Speaker",
+    "llm_calls": 5,
+    "tokens": 5453,
+    "expected": [
+      "Headphones",
+      "Speaker"
+    ],
+    "contains_expected": true,
+    "seconds": 5.1
+  },
+  {
+    "question": "What is the battery life in hours of the Headphones?",
+    "tool_steps": [
+      "mongodb_list_collections",
+      "mongodb_schema",
+      "mongodb_query_checker",
+      "mongodb_query"
+    ],
+    "mql": "db.products.aggregate([ { \"$match\": { \"name\": \"Headphones\" } }, { \"$project\": { \"_id\": 0, \"name\": 1, \"specs.battery_hours\": 1 } } ])",
+    "raw_result": "[\n  {\n    \"name\": \"Headphones\",\n    \"specs\": {\n      \"battery_hours\": 30\n    }\n  }\n]",
+    "answer": "The battery life of the Headphones is 30 hours.",
+    "llm_calls": 5,
+    "tokens": 5462,
+    "expected": [
+      "30"
+    ],
+    "contains_expected": true,
+    "seconds": 5.0
+  },
+  {
+    "question": "How many products are there of each color?",
+    "tool_steps": [
+      "mongodb_list_collections",
+      "mongodb_schema",
+      "mongodb_query_checker",
+      "mongodb_query"
+    ],
+    "mql": "db.products.aggregate([ { \"$group\": { _id: \"$color\", count: { \"$sum\": 1 } } }, { \"$sort\": { count: -1 } } ])",
+    "raw_result": "[\n  {\n    \"_id\": \"blue\",\n    \"count\": 2\n  },\n  {\n    \"_id\": \"black\",\n    \"count\": 1\n  }\n]",
+    "answer": "There are 2 products that are blue and 1 product that is black.",
+    "llm_calls": 5,
+    "tokens": 5352,
+    "expected": [
+      "blue",
+      "2",
+      "black",
+      "1"
+    ],
+    "contains_expected": true,
+    "seconds": 5.2
+  }
+]
