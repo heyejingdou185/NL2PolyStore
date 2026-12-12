@@ -78,7 +78,7 @@ duckdb dataset/polystore.duckdb "SELECT * FROM products"
 ```bash
 .venv/bin/python -m polystore.evaluate            # Sections 6-7: 10 questions x 7 trees x 2 runs -> results/eval.json (~2.1M tokens)
 .venv/bin/python -m polystore.stats               # aggregate -> results/eval_stats.json (Tables 2-3)
-.venv/bin/python -m polystore.count_keyword_filters   # "112 of 114 text filters are keyword matches"
+.venv/bin/python -m polystore.count_keyword_filters   # "all 112 text filters are keyword matches"
 .venv/bin/python -m polystore.final_eval          # Section 8: semantic leaves + baselines -> results/final_eval.json
 .venv/bin/python -m polystore.final_eval --summary    # Table 4 from the logged results (no API calls, but .env must hold a key)
 .venv/bin/python -m polystore.centralized_baseline   # Section 8: reviews copied into DuckDB, DIN-SQL only -> results/centralized_eval.json (no MongoDB needed)

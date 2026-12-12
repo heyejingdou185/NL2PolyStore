@@ -21,3 +21,4 @@ report/bench2_label_check.md
 report/*.aux
 report/*.log
 report/*.out
+report/codex_review_prompt.md

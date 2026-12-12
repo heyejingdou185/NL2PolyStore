@@ -47,24 +47,24 @@ trees, and evaluate 7 trees on a self-built benchmark of 10 cross-engine select-
 questions with hand-labelled gold answers (140 tree executions, 2.1M tokens, gpt-4.1). All trees
 answer the questions that filter only on structured fields. On the 8 questions that filter on what a
 review \emph{says}, the best hand-written tree is right in only 44\% of runs, and the LLM
-decomposer's first choice in only 2 of 16 runs. The cause is not the tree shape but the translators: 112 of 114
-review-text filters became a keyword regex or \code{LIKE}. Adding one semantic check after the
+decomposer's first choice in only 2 of 16 runs. The generated queries show a recurring cause: all 112
+native queries asked to filter review text used a keyword regex or \code{LIKE}. Adding one semantic check after the
 document leaf, still without modifying either translator, raises the best tree to 20/20 runs, against
 6/20 for a one-shot baseline that writes both queries directly and 4/20 for a centralized baseline
 that copies both data sets into DuckDB and uses DIN-SQL alone. On a second benchmark in another
-domain, with ordinary reviews, the semantic trees again rank first (16/20, against 10/20 for the best tree
+domain, with ordinary reviews, the semantic trees again rank first (16/20, against 10/20 for hand-written tree A
 without the check and 8/20 and 4/20 for the two baselines).
 \end{abstract}
 
 \section{Introduction}
 Organizations commonly store related data in different engines, a practice known as polyglot
-persistence~\cite{sadalage}. A survey by Redgate reports that 79\% of organizations ran two or more
-database platforms in 2024, up from 62\% in 2020~\cite{redgate}. Polystore systems such as
+persistence~\cite{sadalage}. Redgate's 2024 report found that 79\% of surveyed organizations used two or more
+database platforms, up from 62\% in 2020~\cite{redgate}. Polystore systems such as
 BigDAWG~\cite{bigdawg} let users query several stores at once, but they assume the user writes the
 query in a query language. Natural-language interfaces remove that assumption, and text-to-SQL is
 now a mature research area with benchmarks such as Spider~\cite{spider} and BIRD~\cite{bird} and
 prompting methods such as DIN-SQL~\cite{dinsql}. NL interfaces for document stores are much less
-mature: on matched schemas, one LLM scored 47\% on SQL but only 22\% on MongoDB's query language
+mature: on matched schemas, Llama3-70B (zero-shot, schema given) scored 47\% on SQL but only 22\% on MongoDB's query language
 (MQL)~\cite{sm3}.
 
 These facts suggest a realistic setting. An organization has a relational engine and a document
@@ -87,11 +87,12 @@ accuracy}, not the lowest cost.
 translator contract and a query execution tree with four node types (Section~\ref{sec:problem}).
 \item A working system over DuckDB + DIN-SQL and MongoDB + Text-to-MQL, including a tree executor
 with parallel leaves and an LLM decomposer that proposes candidate trees (Section~\ref{sec:system}).
-\item A small benchmark of 10 cross-engine questions whose reviews are written to separate meaning
-from keywords, with gold answers computed from hand labels (Section~\ref{sec:benchmark}).
-\item An evaluation of 7 trees and 2 baselines, an error analysis showing that the translators turn
+\item Two small benchmarks of 10 cross-engine questions each, one whose reviews are written to separate
+meaning from keywords and one in a second domain with ordinary reviews, with gold answers computed from
+hand labels (Sections~\ref{sec:benchmark} and~\ref{sec:bench2}).
+\item An evaluation of 7 trees and 3 baselines, an error analysis showing that the translators turn
 semantic conditions into keyword filters, and a semantic leaf that fixes most of these errors
-without touching the translators (Sections~\ref{sec:results}--\ref{sec:semantic}).
+without touching the translators (Sections~\ref{sec:results}--\ref{sec:bench2}).
 \end{itemize}
 
 \section{Related Work}
@@ -141,7 +142,7 @@ be evaluated in the same way.
 
 \begin{table}[h]
 \centering\small
-\caption{Related benchmarks and which parts of our setting they cover.}
+\caption{Related benchmarks and which parts of our setting they cover. Ours (2) = our two benchmarks.}
 \label{tab:benchmarks}
 \begin{tabular}{@{}llccc@{}}
 \toprule
@@ -186,9 +187,9 @@ feed two parents) built from four node types:
 a sibling leaf's NL sub-query, and runs that leaf. This is a bind join expressed in natural language.
 \item \textbf{Combine}: merges two executed results with a fixed rule (here, an equi-join on the key).
 It makes no translator call.
-\item \textbf{Compute} $(E_i, s')$: after both children have executed, materializes their full results
-and sends a new NL sub-query $s'$ over them to a translator:
-$R = \tau_i(s', \sigma_i, R_{\mathrm{left}}, R_{\mathrm{right}})$.
+\item \textbf{Compute} $s'$: after its named inputs $R_1,\dots,R_k$ have executed, materializes them as tables
+in a scratch DuckDB database, generates its schema $\sigma'$, and sends a new NL sub-query $s'$ to DIN-SQL:
+$R = \tau_{\mathrm{SQL}}(s', \sigma')$ over the tables $R_1,\dots,R_k$.
 \end{itemize}
 
 \paragraph{Objective.} Let $a(\pi)$ be the set of joined records returned at the root and $a^*(q)$
@@ -402,18 +403,19 @@ correct runs out of all runs, split into stars-only and text questions, together
 recall, tokens, LLM calls and wall-clock seconds per run. Two runs are few, so we also report how
 often both runs agree.
 
-\paragraph{Identical settings for all methods.} Every method compared in this report, the four
-hand-written trees, the three decomposer candidates, the two semantic trees and the three baselines, is
-run on the same 10 questions, the same data (16 products, 30 reviews), the same gold answers and the
-same scoring, with gpt-4.1 at temperature 0 and two runs per question. No method is trained, so there
-are no training samples and no train/test split: all methods are only tested on these 10 questions.
-The only difference is when the runs were made: the hand-written trees and the decomposer
-(Section~\ref{sec:results}) ran on November 22, 2026, and the semantic trees and baselines
-(Section~\ref{sec:semantic}) on December 1, 2026, and the centralized baseline and all of benchmark~2 (Section~\ref{sec:bench2}) on December 11, 2026,
-with the same code for data loading, gold answers and
-scoring; we checked that the questions and gold answers stored in all result files are identical. The
-translator sanity checks mentioned in Section~\ref{sec:system} used an earlier data set and are not
-compared with these results.
+\paragraph{Identical settings for all methods.} On benchmark~1, every method compared in this report,
+the four hand-written trees, the three decomposer candidates, the two semantic trees and the three
+baselines, is run on the same 10 questions, the same data (16 products, 30 reviews), the same gold answers
+and the same scoring, with gpt-4.1 at temperature 0 and two runs per question. Benchmark~2
+(Section~\ref{sec:bench2}) uses its own 10 questions and data with exactly the same settings. No method
+is trained, so there are no training samples and no train/test split: all methods are only tested on the
+benchmark questions. The only difference is when the runs were made: the hand-written trees and the
+decomposer (Section~\ref{sec:results}) ran on November 22, 2026; the semantic trees and the one-shot and
+in-context baselines (Section~\ref{sec:semantic}) on December 1, 2026; and the centralized baseline and
+all of benchmark~2 on December 11, 2026. Within each benchmark, all methods use the same questions and gold answers and are scored by the
+same rule (exact match of the set of key--review-id pairs, plus precision and recall), and we checked that the questions and gold answers stored in the result files match the
+benchmark definitions. The translator sanity checks mentioned in Section~\ref{sec:system} used an earlier
+data set and are not compared with these results.
 
 \section{Results: Hand-Written Trees and the LLM Decomposer}
 \label{sec:results}
@@ -439,8 +441,8 @@ D (Compute)             & 4/20  & 0/16 (0\%)  & 4/4 & 0.30 & 0.25 & 24.2k & 12.1
 every tree answers both stars-only questions in every run. On the eight text questions, tree A is best
 (44\%), followed by B (38\%), C (13\%) and the Compute tree D (0\%). Tree B is the fastest (5.7\,s)
 because its two leaves run in parallel; A and C must wait for the first leaf before the bound leaf
-can start. Tree D is the most expensive (24.2k tokens, 13 LLM calls) because it adds a third DIN-SQL
-call.
+can start. Tree D is the most expensive (24.2k tokens, 13 LLM calls) because its Compute node adds a second
+DIN-SQL call (two DIN-SQL calls and one MQL agent call).
 
 \paragraph{Per question.} Table~\ref{tab:perq} breaks the results down. Tree A answers five questions
 correctly in both runs. Choosing the best tree separately for each question (an oracle over all seven
@@ -474,7 +476,7 @@ Total & 11 & 10 & 6 & 4 & 6 & 7 & 7 \\
 \end{tabular}
 \end{table}
 
-\paragraph{The LLM decomposer writes valid trees but ranks the weakest first.} All 30 candidates
+\paragraph{The LLM decomposer writes valid trees but does not rank the best first.} All 30 candidates
 (3 per question) were valid and ran; none used an invalid step. However, the decomposer proposed the
 same three shapes for almost every question and in the same order: first DuckDB$\to$MongoDB bind
 (shape C, 10 times), then MongoDB$\to$DuckDB bind (shape A, 10 times), then independent leaves
@@ -488,15 +490,16 @@ The decomposer is cheap (one call, about 1.1k tokens per question) compared with
 
 \section{Error Analysis: Why Trees Fail}
 \label{sec:errors}
-We inspected every native query generated for the eight text questions. Of the 114 leaf and Compute
-queries that were asked to filter review text, 112 were keyword matches (\code{\$regex} in MQL or
-\code{LIKE} in SQL); the other two returned reviews without any text filter. Neither translator ever
+We inspected every native query generated for the eight text questions. All 112 leaf and Compute
+queries that were asked to filter review text were keyword matches (\code{\$regex} in MQL or
+\code{LIKE} in SQL). (Two more MongoDB leaves, the inputs of a generated Compute tree, listed all
+reviews and left the filter to the Compute step.) Neither translator ever
 judged meaning. This single behaviour explains most failures:
 
-\paragraph{Q3: ``praises the sound'' became the keyword ``sound''.} The MQL agent wrote
-\code{\{"text": \{"\$regex": "sound"\}\}}. The only gold review, \nl{Deep bass and crystal clear
-dialogue}, does not contain the word, so it was missed, while \nl{The sound is muddy unless you turn it
-way up}, a complaint, was returned. Every tree failed.
+\paragraph{Q3: ``praises the sound'' became a keyword.} In the decomposer's trees the MQL agent wrote
+\code{\{"text": \{"\$regex": "sound"\}\}}; in hand trees A--C it wrote \code{"sound quality"}, which matches no review. The only gold review, \nl{Deep bass and crystal clear
+dialogue}, contains neither, so both missed it, and the \code{"sound"} regex also returned \nl{The sound is muddy unless you turn it
+way up}, a complaint. Every tree failed.
 
 \paragraph{Q6: ``complains about battery life'' became ``battery''.} The regex keeps \nl{The battery
 lasts the whole weekend} (praise) and misses \nl{it never makes it to the evening} (a complaint without
@@ -658,8 +661,8 @@ baseline prompts change.
 \toprule
 Method & All & Text & Stars & Precision & Recall & Tokens & Time (s) \\
 \midrule
-A-sem (tree A + Check) & \textbf{16/20} & \textbf{12/16} & 4/4 & 0.97 & 0.97 & 16.8k & 15.2 \\
-B-sem (tree B + Check) & \textbf{16/20} & \textbf{12/16} & 4/4 & 0.97 & 0.97 & 16.6k & 9.6 \\
+A-sem (tree A + Check) & \textbf{16/20} & \textbf{12/16} & 4/4 & 0.975 & 0.967 & 16.8k & 15.2 \\
+B-sem (tree B + Check) & \textbf{16/20} & \textbf{12/16} & 4/4 & 0.975 & 0.967 & 16.6k & 9.6 \\
 Hand tree A            & 10/20 & 6/16 & 4/4 & 0.70 & 0.57 & 11.9k & 10.7 \\
 One-shot               & 8/20  & 4/16 & 4/4 & 0.47 & 0.50 & 0.2k  & 1.1 \\
 Centralized & 4/20 & 0/16 & 4/4 & 0.45 & 0.30 & 9.2k & 5.5 \\
@@ -668,9 +671,9 @@ Centralized & 4/20 & 0/16 & 4/4 & 0.45 & 0.30 & 9.2k & 5.5 \\
 \end{table}
 
 \paragraph{Results.} Table~\ref{tab:bench2} shows the same ranking as on benchmark~1. The semantic trees are
-best (16/20 each, 12/16 text runs, precision and recall 0.97), followed by hand tree A (10/20), the one-shot
+best (16/20 each, 12/16 text runs, precision 0.975, recall 0.967), followed by hand tree A (10/20), the one-shot
 baseline (8/20) and the centralized baseline (4/20). All methods answer both stars-only questions in every
-run. As expected with ordinary reviews, the keyword-based methods do better than on benchmark~1 when a
+run. The keyword-based methods succeed when a
 review uses the obvious word: hand tree A answers Q5, Q6 and Q7 in both runs. They still fail as soon as the
 wording differs: for Q1 the MQL agent searched for \code{"slow service"} or \code{"long wait"} and missed
 \nl{we waited almost an hour for a table}; for Q9 \code{"small portion"} missed \nl{Tiny portions for the
@@ -679,13 +682,13 @@ baseline again writes only \code{LIKE} filters (for example \code{text LIKE '\%n
 \nl{it is so loud}), and on Q3 and Q9 both it and the one-shot baseline also compared \code{cuisine =
 'Italian'} (or \code{'Japanese'}) with the stored lower-case value, so they returned nothing.
 
-\paragraph{The remaining errors are ambiguous labels.} The semantic trees fail only on Q3 and Q10, in both
-runs and with the same decision each time. On Q3 the Check left out \nl{Good pasta, but we waited almost an
+\paragraph{Disagreements with the gold labels.} The semantic trees fail only on Q3 and Q10, in both
+runs and with the same decision each time. The Check logs only the kept ids, so we can only suggest an explanation. On Q3 the Check left out \nl{Good pasta, but we waited almost an
 hour for a table}, a mixed review that our labels count as praise of the food. On Q10 it also kept \nl{Huge
 portions of dumplings, easily enough for two} as praise of value for money, which our labels count only as
-praise of the portion size. Both readings are defensible; we kept the labels as they were written before the
-runs instead of changing them after seeing the results. These cases show that, once the leaf reads meaning,
-the limit is how precisely the condition is defined, not keyword matching.
+praise of the portion size. A plausible cause is that both readings are defensible; we kept the labels as they were written before the
+runs instead of changing them after seeing the results. These cases suggest that, once the leaf reads meaning,
+how precisely the condition is defined becomes a main limit.
 
 \paragraph{Summary over both benchmarks.} Over the 40 runs of both benchmarks, A-sem is right in 36, hand
 tree A in 21, the one-shot baseline in 14 and the centralized baseline in 8. The advantage of the semantic
@@ -696,7 +699,7 @@ instead of 16/16 vs.\ 7/16), but it holds in a second domain with differently wr
 \paragraph{What the tree choice buys.} Without semantic leaves, the best tree (A) is right in 55\% of
 runs and the worst (D) in 20\%, so the choice of tree matters. But per-question oracle choice does not
 raise the number of questions answered in both runs above tree A's five, because the dominant error is
-inside the leaves. With semantic leaves, both A-sem and B-sem are nearly perfect and the choice between
+inside the leaves. With semantic leaves, both A-sem and B-sem are nearly perfect on benchmark~1 (20/20 and 19/20) and the choice between
 them becomes a latency trade-off (B-sem is about 30\% faster). In other words, tree selection is useful
 only once leaf accuracy is high enough for different trees to fail differently.
 
@@ -718,28 +721,29 @@ reviews; 16 restaurants and 32 reviews), and we wrote and labelled the data ours
 designed to expose keyword matching; benchmark~2 uses ordinary reviews, but its labels can still be ambiguous
 (Section~\ref{sec:bench2}). The absolute accuracies are not representative of real review data.
 \item \textbf{One model and two runs.} All components use gpt-4.1 at temperature 0, and every
-configuration was run only twice. Differences of one or two runs are within noise.
+configuration was run only twice. Two runs cannot show whether differences of one or two runs are stable.
 \item \textbf{The Check reads every review.} This is feasible for 30 documents but not for a real
 collection. At scale, the leaf would need a cheaper pre-filter (for example, vector search) before the
 Check, and that pre-filter could reintroduce recall errors.
 \item \textbf{Narrow query class.} Two engines, one table and one collection, exact PK--FK joins and SPJ
 queries only. Aggregation, several tables per engine, approximate joins and more engines are not covered.
 \item \textbf{Hand-written templates.} Trees A--D are instantiated from hand-written sub-conditions; only
-the decomposer candidates are generated automatically.
+the decomposer candidates are generated automatically. On benchmark~2 we ran only five methods (tree A,
+A-sem, B-sem and two baselines), not trees B--D or the decomposer.
 \end{itemize}
 
 \section{Conclusion and Future Work}
 NL2PolyStore answers cross-engine NL questions by keeping each engine's translator as a black box and
-choosing an execution tree above them. On our benchmark, every tree answers questions that filter only
-on structured fields, but no tree shape can rescue semantic conditions, because both translators turn
-them into keyword filters (112 of 114 text filters). An LLM decomposer produces valid trees cheaply, but
-without knowledge of translator behaviour it ranks the weakest shape first (first choice right in 30\% of all runs vs.\ 55\% for the best
-hand tree). Adding a semantic check inside the document leaf, still without modifying the translators,
+choosing an execution tree above them. On benchmark~1, every tree answers questions that filter only
+on structured fields; on semantic conditions the tree choice helps only partly (at most 7/16 text runs), and the
+query logs show both translators turning them into keyword filters (all 112 text filters). An LLM decomposer produces valid trees cheaply, but
+without knowledge of translator behaviour it ranks a weaker shape first (first choice right in 30\% of all runs vs.\ 55\% for the best
+hand tree). Adding a semantic check after the document leaf, still without modifying the translators,
 raises the best tree from 11/20 to 20/20 runs, while a one-shot baseline that writes both queries itself
 reaches only 6/20, and a centralized baseline that copies all data into DuckDB and uses DIN-SQL alone
 reaches 4/20. A second benchmark in another domain, with ordinary reviews, confirms the ranking: the semantic
-trees reach 16/20, the best tree without the check 10/20, and the two baselines 8/20 and 4/20; the remaining
-errors come from ambiguous conditions rather than keyword matching.
+trees reach 16/20, hand tree A without the check 10/20, and the two baselines 8/20 and 4/20; the remaining
+errors are disagreements with our labels on two questions whose conditions can be read two ways.
 
 Future work follows from these results:
 \begin{itemize}
@@ -762,12 +766,12 @@ between engines.
 \begin{itemize}
 \item \sloppy\textbf{Code:} \codeurl. The \code{README.md} explains how to install, run each experiment and
 regenerate every number in this report from the logged results.
-\item \sloppy\textbf{Database:} \dataurl. Both benchmarks are provided (benchmark~2 in \code{dataset/bench2/}). The benchmark~1 data (16 products, 30 reviews with hand labels, and the
+\item \sloppy\textbf{Database:}\\ \dataurl.\\ Both benchmarks are provided (benchmark~2 in \code{dataset/bench2/}). The benchmark~1 data (16 products, 30 reviews with hand labels, and the
 10 questions with gold answers) is provided as files and as a DuckDB database plus a JSON collection
 for MongoDB; it can also be rebuilt with \code{python -m polystore.init\_polystore}.
 \item \sloppy\textbf{Results:} \code{results/eval.json}, \code{results/final\_eval.json}, \code{results/centralized\_eval.json} and
-\code{results/bench2\_eval.json} contain every run with
-its full trace (NL sub-queries, native SQL/MQL, rows, tokens, time); \code{results/*\_stats.json} contain
+\code{results/bench2\_eval.json} contain every run: tree methods with a step-by-step trace (NL sub-queries, native SQL/MQL,
+rows, tokens, time), baselines with the generated queries and final answers; \code{results/*\_stats.json} contain
 the aggregated numbers used in the tables.
 \end{itemize}
 
@@ -781,12 +785,12 @@ S.~Madden, D.~Maier, T.~Mattson, and S.~Zdonik. The BigDAWG polystore system. \e
 44(2):11--16, 2015.
 \bibitem{spider} T.~Yu, R.~Zhang, K.~Yang, M.~Yasunaga, D.~Wang, Z.~Li, J.~Ma, I.~Li, Q.~Yao, S.~Roman,
 Z.~Zhang, and D.~Radev. Spider: A large-scale human-labeled dataset for complex and cross-domain
-semantic parsing and text-to-SQL task. In \emph{EMNLP}, 2018.
+semantic parsing and text-to-SQL task. In \emph{EMNLP}, pages 3911--3921, 2018.
 \bibitem{bird} J.~Li, B.~Hui, G.~Qu, et~al. Can LLM already serve as a database interface? A big bench for
 large-scale database grounded text-to-SQLs. In \emph{NeurIPS Datasets and Benchmarks}, 2023.
 \bibitem{dinsql} M.~Pourreza and D.~Rafiei. DIN-SQL: Decomposed in-context learning of text-to-SQL with
 self-correction. In \emph{NeurIPS}, 2023.
-\bibitem{sm3} S.~Sivasubramaniam, C.~Osei-Akoto, Y.~Zhang, K.~Rothenbach, and N.~Rajaraman.
+\bibitem{sm3} S.~Sivasubramaniam, C.~Osei-Akoto, Y.~Zhang, K.~Stockinger, and J.~Fuerst.
 SM3-Text-to-Query: Synthetic multi-model medical text-to-query benchmark. In \emph{NeurIPS Datasets and
 Benchmarks}, 2024.
 \bibitem{dailsql} D.~Gao, H.~Wang, Y.~Li, X.~Sun, Y.~Qian, B.~Ding, and J.~Zhou. Text-to-SQL empowered by
@@ -808,7 +812,7 @@ down: A question understanding benchmark. \emph{TACL}, 8:183--198, 2020.
 O.~Bousquet, Q.~Le, and E.~Chi. Least-to-most prompting enables complex reasoning in large language
 models. In \emph{ICLR}, 2023.
 \bibitem{lotus} L.~Patel, S.~Jha, P.~Asawa, M.~Pan, C.~Guestrin, and M.~Zaharia. Semantic operators: A
-declarative model for rich, AI-based data processing. arXiv:2407.11418, 2024.
+declarative model for rich, AI-based analytics over text data. arXiv:2407.11418v2, 2024.
 \bibitem{palimpzest} C.~Liu, M.~Russo, M.~Cafarella, L.~Cao, P.~B. Chen, Z.~Chen, M.~Franklin, T.~Kraska,
 S.~Madden, R.~Shahout, and G.~Vitagliano. Palimpzest: Optimizing AI-powered analytics with declarative
 query processing. In \emph{CIDR}, 2025.

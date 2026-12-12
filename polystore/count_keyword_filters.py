@@ -18,6 +18,7 @@ for q in data["questions"]:
         continue
     for t in q["trees"]:
         for run in t["runs"]:
+            has_compute = any(s["step"] == "compute" for s in run["trace"])
             for step in run["trace"]:
                 if step["step"] not in ("leaf", "compute") or not step.get("query"):
                     continue
@@ -25,8 +26,9 @@ for q in data["questions"]:
                     continue  # products-only SQL, no text filter
                 if step["engine"] == "mongodb" and step["nl"].startswith("List every review"):
                     continue  # Compute tree D's input leaf, no filter asked
+                if step["engine"] == "mongodb" and step["step"] == "leaf" and has_compute:
+                    continue  # input of a Compute node: the Compute step does the filtering
                 query = step["query"] if isinstance(step["query"], str) else json.dumps(step["query"])
                 total += 1
                 keyword += bool(re.search(r"\$regex|\$text|\bLIKE\b", query, re.I))
 print(f"{keyword} of {total} review-text queries are keyword matches")
-print(f"the other {total - keyword} contain no text filter (they list reviews without a condition)")
