@@ -90,8 +90,8 @@ duckdb dataset/polystore.duckdb "SELECT * FROM products"
 Quick test of one question: `python -m polystore.evaluate --only Q1 --repeats 1`.
 The full runs cost OpenAI tokens (gpt-4.1); on a 30k tokens/minute rate limit they take a few hours
 because calls wait and retry. All numbers in the report can be checked without new API calls from the
-logged results in `results/` (`eval.json`, `final_eval.json`, `centralized_eval.json`, `bench2_eval.json` hold every run's full trace:
-NL sub-queries, generated SQL/MQL, rows, tokens and time).
+logged results in `results/` (`eval.json`, `final_eval.json`, `centralized_eval.json`, `bench2_eval.json` hold every run: tree methods with a step-by-step trace of
+NL sub-queries, generated SQL/MQL, rows, tokens and time; baselines with the generated queries and final answers).
 
 ### 5. Build the report
 

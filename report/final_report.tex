@@ -700,8 +700,7 @@ instead of 16/16 vs.\ 7/16), but it holds in a second domain with differently wr
 runs and the worst (D) in 20\%, so the choice of tree matters. But per-question oracle choice does not
 raise the number of questions answered in both runs above tree A's five, because the dominant error is
 inside the leaves. With semantic leaves, both A-sem and B-sem are nearly perfect on benchmark~1 (20/20 and 19/20) and the choice between
-them becomes a latency trade-off (B-sem is about 30\% faster). In other words, tree selection is useful
-only once leaf accuracy is high enough for different trees to fail differently.
+them becomes a latency trade-off (B-sem is about 30\% faster). In other words, leaf errors limit the overall accuracy that tree selection can reach.
 
 \paragraph{Errors can be masked or exposed.} In tree A the DuckDB leaf only checks products whose ids
 came from the MongoDB leaf, and in all bound or combined trees the structured filter removes false
