@@ -67,7 +67,7 @@ prompting methods such as DIN-SQL~\cite{dinsql}. NL interfaces for document stor
 mature: on matched schemas, Llama3-70B (zero-shot, schema given) scored 47\% on SQL but only 22\% on MongoDB's query language
 (MQL)~\cite{sm3}.
 
-These facts suggest a realistic setting. An organization has a relational engine and a document
+Consider an organization with a relational engine and a document
 engine, each with its own NL translator, possibly built by different teams and with different
 accuracy. A user asks one question that needs both engines, for example \nl{Which blue products
 under \$100 have a review that complains about battery life?}, where products live in a relational
@@ -412,9 +412,9 @@ is trained, so there are no training samples and no train/test split: all method
 benchmark questions. The only difference is when the runs were made: the hand-written trees and the
 decomposer (Section~\ref{sec:results}) ran on November 22, 2026; the semantic trees and the one-shot and
 in-context baselines (Section~\ref{sec:semantic}) on December 1, 2026; and the centralized baseline and
-all of benchmark~2 on December 11, 2026. Within each benchmark, all methods use the same questions and gold answers and are scored by the
-same rule (exact match of the set of key--review-id pairs, plus precision and recall), and we checked that the questions and gold answers stored in the result files match the
-benchmark definitions. The translator sanity checks mentioned in Section~\ref{sec:system} used an earlier
+all of benchmark~2 on December 11, 2026. Within each benchmark, all methods use the same questions and gold
+answers and are scored by the same rule (exact match of the set of key--review-id pairs, plus precision and
+recall). We checked that the questions and gold answers stored in the result files match the benchmark definitions. The translator sanity checks mentioned in Section~\ref{sec:system} used an earlier
 data set and are not compared with these results.
 
 \section{Results: Hand-Written Trees and the LLM Decomposer}
@@ -437,7 +437,7 @@ D (Compute)             & 4/20  & 0/16 (0\%)  & 4/4 & 0.30 & 0.25 & 24.2k & 12.1
 \end{tabular}
 \end{table}
 
-\paragraph{Stars-only questions are solved; text questions are not.} Table~\ref{tab:hand} shows that
+\paragraph{Results by question type.} Table~\ref{tab:hand} shows that
 every tree answers both stars-only questions in every run. On the eight text questions, tree A is best
 (44\%), followed by B (38\%), C (13\%) and the Compute tree D (0\%). Tree B is the fastest (5.7\,s)
 because its two leaves run in parallel; A and C must wait for the first leaf before the bound leaf
@@ -476,7 +476,7 @@ Total & 11 & 10 & 6 & 4 & 6 & 7 & 7 \\
 \end{tabular}
 \end{table}
 
-\paragraph{The LLM decomposer writes valid trees but does not rank the best first.} All 30 candidates
+\paragraph{Decomposer candidates.} All 30 candidates
 (3 per question) were valid and ran; none used an invalid step. However, the decomposer proposed the
 same three shapes for almost every question and in the same order: first DuckDB$\to$MongoDB bind
 (shape C, 10 times), then MongoDB$\to$DuckDB bind (shape A, 10 times), then independent leaves
@@ -514,12 +514,10 @@ leaf was \emph{masked} by the other. In tree C the bound sub-query (ids plus con
 to search for ``battery life'', which matched no gold review. In tree D, DIN-SQL wrote
 \code{text LIKE '\%battery life\%'}, which is case-sensitive in DuckDB, and also returned nothing.
 
-\paragraph{Compute does not help here.} Moving the text filter from the MQL agent to DIN-SQL (tree D)
+\paragraph{Compute.} Moving the text filter from the MQL agent to DIN-SQL (tree D)
 does not change the behaviour: DIN-SQL also writes a keyword \code{LIKE}, now case-sensitive, and the
-tree costs about 70\% more tokens than tree B. The general lesson is that, for this class of questions,
-the choice among tree shapes matters mainly through the words that reach each leaf. A better tree
-cannot recover a condition that the leaf's translator cannot express. The next step is therefore a
-leaf that reads meaning, not more tree shapes.
+tree costs about 70\% more tokens than tree B. For these questions, tree shape matters mainly through the words that reach each leaf. A tree
+cannot recover a condition that the leaf's translator cannot express.
 
 \section{Semantic Leaves and Baselines}
 \label{sec:semantic}
@@ -597,15 +595,14 @@ keeps the parallel leaves and is faster (10.4\,s).
 
 The one-shot baseline is cheap but writes the same kind of keyword filter itself (for example
 \code{\{"text": \{"\$regex": "sound", "\$options": "i"\}\}} for Q3), so it answers only 2 of 16 text runs.
-This shows that the gap is not caused by our decomposition: a single model that sees both schemas makes
-the same keyword error. The centralized baseline removes the cross-engine problem entirely: one
+A single model that sees both schemas makes the same keyword error, so the gap is not caused by our
+decomposition. The centralized baseline removes the cross-engine problem entirely: one
 translator sees both tables and always writes a correct join, which is why it answers both stars-only
 questions. But DIN-SQL turns every text condition into \code{LIKE} (16 of 16 text runs), for example
 \code{text LIKE '\%battery life\%'} for Q1 and Q6, and \code{LIKE} is case-sensitive in DuckDB, so on Q10
 it also misses \nl{Sounds tinny at high volume}. It answers 0 of 16 text runs, like the Compute tree D,
-which also sends the text filter to DIN-SQL. So moving all data into one engine, at the cost of an ETL
-pipeline, does not help either: the bottleneck is how the text condition is translated, not the number
-of engines. The in-context reference reads meaning and gets half of the text runs right, but
+which also sends the text filter to DIN-SQL. Moving all data into one engine with an ETL pipeline does not help in this setting; the text condition
+remains the bottleneck. The in-context reference reads meaning and gets half of the text runs right, but
 it fails both stars-only questions in every run, by dropping rows from exact filters (for example, one of
 the six reviews with two stars or fewer under \$50). Exact structured filters belong in the engines, and
 semantic conditions need a model that reads the text; the semantic tree combines both.
@@ -696,13 +693,13 @@ leaf is smaller on ordinary reviews than on adversarial ones (12/16 vs.\ 6/16 te
 instead of 16/16 vs.\ 7/16), but it holds in a second domain with differently written data.
 
 \section{Discussion}
-\paragraph{What the tree choice buys.} Without semantic leaves, the best tree (A) is right in 55\% of
+\paragraph{Tree choice.} Without semantic leaves, the best tree (A) is right in 55\% of
 runs and the worst (D) in 20\%, so the choice of tree matters. But per-question oracle choice does not
 raise the number of questions answered in both runs above tree A's five, because the dominant error is
 inside the leaves. With semantic leaves, both A-sem and B-sem are nearly perfect on benchmark~1 (20/20 and 19/20) and the choice between
-them becomes a latency trade-off (B-sem is about 30\% faster). In other words, leaf errors limit the overall accuracy that tree selection can reach.
+them becomes a latency trade-off (B-sem is about 30\% faster). Leaf errors therefore limit the accuracy that tree selection can reach.
 
-\paragraph{Errors can be masked or exposed.} In tree A the DuckDB leaf only checks products whose ids
+\paragraph{Error masking.} In tree A the DuckDB leaf only checks products whose ids
 came from the MongoDB leaf, and in all bound or combined trees the structured filter removes false
 positives of the text filter if those reviews belong to products that fail the product condition. This
 masking explains why trees A and B are right on Q1 even with a crude regex, and why accuracy depends on
@@ -744,7 +741,7 @@ reaches 4/20. A second benchmark in another domain, with ordinary reviews, confi
 trees reach 16/20, hand tree A without the check 10/20, and the two baselines 8/20 and 4/20; the remaining
 errors are disagreements with our labels on two questions whose conditions can be read two ways.
 
-Future work follows from these results:
+Future work includes:
 \begin{itemize}
 \item \textbf{Scale the semantic leaf} with a vector or full-text pre-filter before the Check, and measure
 the recall it loses.
